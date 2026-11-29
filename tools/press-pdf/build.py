@@ -62,12 +62,12 @@ heads = ''.join(f'''<a class="trk" href="{U}/now-playing/{r['key']}/">
         <span class="tp">{PLAY}</span>
       </a>''' for r in REC)
 doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Hero One | LDCAT &amp; Highest Currency, Gotta Get it | Press Release</title>
+<title>Press release: LDCAT and Highest Currency, Gotta Get it by Hero One</title>
 <style>{css}</style></head><body>
 
 <section class="page">
   <header class="mast"><a class="wm" href="{U}/">HERO ONE</a></header>
-  <div class="label"><span class="red">Music / Press release</span><span>Hero One · 2026</span></div>
+  <div class="label"><span class="red">Music / Press release</span><span>Hero One, 2026</span></div>
   <h1><span class="t">LDCAT</span><span class="amp">&amp;</span><em class="t">Highest Currency, Gotta Get it</em></h1>
   <p class="dek">Beats &amp; Blues</p>
   <div class="recs">{records}</div>
@@ -79,12 +79,12 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
       <p>My theory, <a class="u" href="{U}/philosophy/law/"><em>Variety in Observable Consciousness</em></a>: “The observer, observation, observable, even ‘awareness’ and eventual expression all are circumscribed within TIME, choice, alteration and environment.”</p>
     </div>
   </section>
-  <footer class="foot"><span>Hero One / Beats &amp; Blues</span><span></span><a href="{U}/">heroone.art ↗</a></footer>
+  <footer class="foot"><span>Hero One, Beats &amp; Blues</span><span></span><a href="{U}/">heroone.art ↗</a></footer>
 </section>
 
 <section class="page">
   <header class="mast"><a class="wm" href="{U}/">HERO ONE</a></header>
-  <div class="label"><span class="red">Credits</span><span>Hero One · 2026</span></div>
+  <div class="label"><span class="red">Credits</span><span>Hero One, 2026</span></div>
   <div class="dets">{details}</div>
 
   <section class="deck">
@@ -101,7 +101,7 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
       <div><dt>Management</dt><dd><a href="mailto:millenialrenaissance@yahoo.com">millenialrenaissance@yahoo.com</a></dd></div>
     </dl>
   </section>
-  <footer class="foot"><span>Hero One / Beats &amp; Blues</span><span></span><a href="{U}/">heroone.art ↗</a></footer>
+  <footer class="foot"><span>Hero One, Beats &amp; Blues</span><span></span><a href="{U}/">heroone.art ↗</a></footer>
 </section>
 </body></html>'''
 open(os.path.join(OUT, 'pr.html'), 'w', encoding='utf-8').write(doc)

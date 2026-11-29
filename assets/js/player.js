@@ -319,7 +319,7 @@
       '<div class="hx-deck" role="dialog" aria-modal="true" aria-label="Now playing" hidden>' +
         '<div class="hx-deck-amb" aria-hidden="true"><img alt=""></div>' +
         '<div class="hx-deck-panel">' +
-          '<header class="hx-deck-head"><span class="hx-kicker"><i class="hx-led" aria-hidden="true"></i>3nity Auracle <b>·</b> Now playing</span>' +
+          '<header class="hx-deck-head"><span class="hx-kicker"><i class="hx-led" aria-hidden="true"></i>3nity Auracle, now playing</span>' +
             '<button class="hx-btn hx-close" type="button" aria-label="Close">' + icon('close') + '</button></header>' +
           '<div class="hx-stage">' + fieldHTML() + '<div class="hx-head">' + headHTML() + '</div>' +
             '<div class="hx-readout" aria-hidden="true"><span>State <b class="ro-state">IDLE</b></span><span>Signal <b class="ro-sig">000</b></span><span>Field <b class="ro-trk">DORMANT</b></span></div>' +
@@ -748,7 +748,7 @@
   }
   function render() {
     var t = T(), n = TRACKS.length;
-    el.title.textContent = t.title; el.sub.textContent = t.artist + ' · Beats & Blues';
+    el.title.textContent = t.title; el.sub.textContent = t.artist + ', Beats & Blues';
     el.artImg.src = t.cover; el.npArt.src = t.art; el.amb.src = t.cover;
     el.npTitle.textContent = t.title; el.npArtist.textContent = t.artist;
     var extra = t.full && t.full !== t.title ? t.full.replace(t.title, '').replace(/^[\s(]+|[\s)]+$/g, '') : '';

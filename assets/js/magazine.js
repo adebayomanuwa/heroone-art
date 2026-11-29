@@ -88,7 +88,7 @@
     var cap = shown && shown.querySelector('.pg-cap span');
     label.textContent = cap ? cap.textContent : (lab || 'Gallery');
     var y = shown && shown.querySelector('.pg-folio');
-    year.textContent = cap ? (lab + ' · ' + (shown.querySelector('.pg-cap .pg-folio') || {}).textContent) : (y && /\d{4}/.test(y.textContent) ? y.textContent : '');
+    year.textContent = cap ? (lab + ', ' + (shown.querySelector('.pg-cap .pg-folio') || {}).textContent) : (y && /\d{4}/.test(y.textContent) ? y.textContent : '');
     prevBtn.disabled = cur === 0; nextBtn.disabled = cur === n;
     prog.style.setProperty('--p', n ? cur / n : 0);
     prog.querySelector('i').style.setProperty('--p', n ? cur / n : 0);

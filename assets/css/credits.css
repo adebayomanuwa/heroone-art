@@ -97,7 +97,7 @@ h1.is-long { font-size: clamp(44px, 6vw, 84px); line-height: 1; }
 .credit { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .credit dt { padding-top: 6px; font-size: 11px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
 .credit dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 0; font-family: var(--serif); font-size: clamp(20px, 2vw, 25px); line-height: 1.25; }
-.credit dd span:not(:last-child)::after { content: "·"; margin: 0 .5em; color: var(--red); }
+.credit dd span:not(:last-child)::after { content: ","; margin: 0 .35em 0 .12em; color: var(--red); }
 .credit dd a { text-decoration: none; }
 .credit dd a:hover { text-decoration: underline; }
 

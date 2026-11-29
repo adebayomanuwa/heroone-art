@@ -69,14 +69,14 @@ def page(key, rec, other_key, other, n, total):
   <meta name="author" content="Hero One">
   <meta name="description" content="{esc(desc)}">
   <meta name="hx-player" content="light">
-  <title>{esc(title)} | Credits | Hero One</title>
+  <title>Credits for {esc(title)} by Hero One</title>
   <link rel="canonical" href="{url}">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/img/brand/apple-touch-icon.png">
   <meta property="og:type" content="music.song">
   <meta property="og:site_name" content="Hero One">
   <meta property="og:url" content="{url}">
-  <meta property="og:title" content="{esc(title)} · Full credits · Hero One">
+  <meta property="og:title" content="Full credits for {esc(title)} by Hero One">
   <meta property="og:description" content="{esc(desc)}">
   <meta property="og:image" content="https://heroone.art{img}-1200.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -107,10 +107,10 @@ def page(key, rec, other_key, other, n, total):
         <button class="sleeve-play" type="button" data-play="{rec['track']}" aria-pressed="false" aria-label="Play {esc(title)}">{PLAY}</button>
       </figure>
       <div class="hero-copy">
-        <div class="eyebrow"><span>Full credits</span><span>Beats &amp; Blues · 2026</span></div>
+        <div class="eyebrow"><span>Full credits</span><span>Beats &amp; Blues, 2026</span></div>
         <h1{' class="is-long"' if long else ''}>{esc(title)}</h1>
         {f'<p class="subtitle">{esc(sub)}</p>' if sub else ''}
-        <p class="by">Hero One <span class="len">· {fmt(meta['duration'])}</span></p>
+        <p class="by">Hero One, <span class="len">{fmt(meta['duration'])}</span></p>
         <hr class="rule">
         <div class="actions">
           <button class="btn btn--solid" type="button" data-play="{rec['track']}" aria-pressed="false"><span class="dot" aria-hidden="true">{PLAY.replace('class="play-i"', 'class="play-i"')}</span><span data-play-label>Play</span></button>
@@ -129,7 +129,7 @@ def page(key, rec, other_key, other, n, total):
     </div>
 
     <footer class="colophon">
-      <span class="eyebrow">Hero One / Beats &amp; Blues</span>
+      <span class="eyebrow">Hero One, Beats &amp; Blues</span>
       <nav aria-label="More"><a href="/music/credits/">All credits</a><a href="/music/credits/Hero-One-Full-Credits-2026.pdf" data-no-swap>Full credits, both records (PDF)</a><a href="/">heroone.art ↗</a></nav>
     </footer>
   </main>

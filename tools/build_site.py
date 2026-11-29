@@ -214,7 +214,7 @@ def build_music():
                 f'<li><a href="{esc(r["link"])}" target="_blank" rel="noopener"><span class="m-rel__t">{esc(r["title"])}</span><span class="m-rel__k mono">{esc(r["kind"])}</span>{ARROW}</a></li>' for r in rels) + '</ul>'
         rows.append(f'<section class="m-year reveal" aria-labelledby="y{y}"><h3 class="m-year__n" id="y{y}">{y}</h3><div class="m-year__body">{items}</div></section>')
     press = ''.join(f'''<a class="m-press reveal" href="/music/press/{p['slug']}/">
-          <span class="m-press__eyebrow">Press release · {p['year']}</span>
+          <span class="m-press__eyebrow">Press release, {p['year']}</span>
           <strong>{esc(p['title'])}</strong>
           <span class="m-press__lede">{esc(p['lede'])}</span>
           <span class="m-press__go">Read {ARROW}</span>
@@ -252,7 +252,7 @@ def build_music():
       <div class="m-head"><h2 id="else-title">Elsewhere</h2></div>
       <div class="platforms m-platforms">{plats}</div>
     </section>'''
-    write('music/index.html', page('/music/', 'Music · Hero One', 'Hero One’s music by year: songs streaming on heroone.art, press releases and full credits.', body, active='music', field=True,
+    write('music/index.html', page('/music/', 'Music by Hero One', 'Hero One’s music by year: songs streaming on heroone.art, press releases and full credits.', body, active='music', field=True,
           image='/assets/img/music/ldcat-1200.jpg'))
 
 # ───────────────────────── /music/<slug>/ ─────────────────────────
@@ -273,7 +273,7 @@ def build_song(s):
           <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/music/">Music</a><span>/</span><a href="/music/#catalog">{s['year']}</a></nav>
           <h1 id="song-title"{' class="is-long"' if len(s['title']) > 14 else ''}>{esc(s['title'])}</h1>
           {f'<p class="song-hero__sub">{esc(s["subtitle"])}</p>' if s['subtitle'] else ''}
-          <p class="song-hero__by">Hero One <span class="mono">· {dur(s['id'])}</span></p>
+          <p class="song-hero__by">Hero One, <span class="mono">{dur(s['id'])}</span></p>
           <div class="song-hero__actions">
             {play_btn(s, 'button button--primary song-play')}
             {lyric_btn(s)}
@@ -290,7 +290,7 @@ def build_song(s):
     <section class="section song-story" aria-label="From the press release">
       <figure class="song-quote reveal">
         <blockquote>{esc(s['story'])}</blockquote>
-        <figcaption class="mono">Hero One · {f'<a href="/music/press/{p["slug"]}/">Press release, {p["year"]}</a>' if p else ''}</figcaption>
+        <figcaption class="mono">Hero One, {f'<a href="/music/press/{p["slug"]}/">Press release, {p["year"]}</a>' if p else ''}</figcaption>
       </figure>
     </section>
 
@@ -300,7 +300,7 @@ def build_song(s):
       <div class="m-head"><h2 id="also-title">Also</h2><a class="mono" href="/music/">All music {ARROW}</a></div>
       <div class="m-songs">{''.join(song_card(o) for o in others)}</div>
     </section>'''
-    write(f'music/{s["slug"]}/index.html', page(f'/music/{s["slug"]}/', f'{s["title"]} · Hero One', f'{s["title"]} by Hero One. Stream it on heroone.art.', body, active='music',
+    write(f'music/{s["slug"]}/index.html', page(f'/music/{s["slug"]}/', f'{s["title"]} by Hero One', f'{s["title"]} by Hero One. Stream it on heroone.art.', body, active='music',
           image=f'{c}-1200.jpg', ld=ld))
 
 # ───────────────────────── /now-playing/<slug>/ ─────────────────────────
@@ -316,7 +316,7 @@ def build_now_playing(s):
         <div class="np-page__actions">{play_btn(s, 'button button--primary song-play')}{lyric_btn(s)}<a class="button button--ghost" href="/music/{s['slug']}/">The song</a></div>
       </div>
     </section>'''
-    write(f'now-playing/{s["slug"]}/index.html', page(f'/now-playing/{s["slug"]}/', f'Now playing: {s["title"]} · Hero One', f'Listen to {s["title"]} by Hero One on heroone.art.', body,
+    write(f'now-playing/{s["slug"]}/index.html', page(f'/now-playing/{s["slug"]}/', f'Now playing: {s["title"]} by Hero One', f'Listen to {s["title"]} by Hero One on heroone.art.', body,
           image=f'{c}-1200.jpg', body_attr=f' data-now-playing="{s["id"]}" data-song-page="/music/{s["slug"]}/"', chrome=False))
 
 # ───────────────────────── paper pages (press + credits indexes) ─────────────────────────
@@ -353,11 +353,11 @@ def paper(path, title, desc, inner, crumbs):
   <main id="main" class="frame">
     <header class="index-hero">
       <div class="eyebrow"><span>{crumbs}</span><span>Hero One</span></div>
-      <h1>{esc(title.split(' · ')[0])}</h1>
+      <h1>{esc(title.split(' by Hero One')[0])}</h1>
     </header>
 {inner}
     <footer class="colophon">
-      <span class="eyebrow">Hero One / Beats &amp; Blues</span>
+      <span class="eyebrow">Hero One, Beats &amp; Blues</span>
       <nav aria-label="More"><a href="/music/">Music</a><a href="/">heroone.art ↗</a></nav>
     </footer>
   </main>
@@ -376,7 +376,7 @@ def build_press_index():
         </a>
         <a class="index-row__pdf" href="{p['pdf']}" data-no-swap>PDF ↓</a>
       </li>''' for p in CAT['press'])
-    write('music/press/index.html', paper('/music/press/', 'Press releases · Hero One', 'Press releases from Hero One.', f'<ul class="index-list">{items}</ul>', 'Music / Press releases'))
+    write('music/press/index.html', paper('/music/press/', 'Press releases by Hero One', 'Press releases from Hero One.', f'<ul class="index-list">{items}</ul>', 'Music / Press releases'))
 
 def build_credits_index():
     items = ''.join(f'''<li class="index-row">
@@ -387,7 +387,7 @@ def build_credits_index():
         </a>
       </li>''' for s in SONGS)
     pdf = '<p class="index-note"><a href="/music/credits/Hero-One-Full-Credits-2026.pdf" data-no-swap>Full credits, both records (PDF) ↓</a></p>'
-    write('music/credits/index.html', paper('/music/credits/', 'Credits · Hero One', 'Full credits for Hero One’s records.', f'<ul class="index-list">{items}</ul>{pdf}', 'Music / Credits'))
+    write('music/credits/index.html', paper('/music/credits/', 'Credits by Hero One', 'Full credits for Hero One’s records.', f'<ul class="index-list">{items}</ul>{pdf}', 'Music / Credits'))
 
 # ───────────────────────── /magazine/ ─────────────────────────
 def build_magazine():
@@ -407,7 +407,7 @@ def build_magazine():
     lines = ''.join(f'<li>{esc(l)}<span>{y}</span></li>' for y, l in chapters if by.get(y))
     pages.append(('Cover', '2026', f'''<section class="fb-page pg-cover" data-label="Cover">
         <button type="button" class="pg-zoom pg-cover__img" {zoom(cover)} aria-label="Open {esc(cover['title'])}">{img(cover, True)}</button>
-        <p class="pg-cover__kicker">Hero One · Gallery · Edition 2026</p>
+        <p class="pg-cover__kicker">Gallery by Hero One, edition 2026</p>
         <h1 class="pg-cover__title">HERO<br>ONE</h1>
         <ul class="pg-cover__lines">{lines}</ul>
       </section>'''))
@@ -463,7 +463,7 @@ def build_magazine():
       <footer><span class="mz-box__t"></span><span class="mono mz-box__y"></span><a class="mz-box__dl mono" href="#" download>Download full resolution ↓</a></footer>
     </dialog>
     <script src="/assets/js/magazine.js" defer></script>'''
-    write('gallery/index.html', page('/gallery/', 'Gallery · Hero One', 'Hero One’s gallery as a magazine you flip: portraits, stages and studios, 2011 to 2026.', body, active='gallery', theme='dark',
+    write('gallery/index.html', page('/gallery/', 'Gallery by Hero One', 'Hero One’s gallery as a magazine you flip: portraits, stages and studios, 2011 to 2026.', body, active='gallery', theme='dark',
           css=('/assets/css/site.css', '/assets/css/magazine.css'), body_attr=' class="is-magazine"', image='/assets/img/og-image.jpg'))
 
 # ───────────────────────── shared chrome inside hand-made pages ─────────────────────────

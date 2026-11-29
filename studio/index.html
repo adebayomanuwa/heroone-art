@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0d0f14">
-  <title>Studio · Hero One</title>
+  <title>Studio by Hero One</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/brand/favicon-32.png?v=clean">
   <style>
     @font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/assets/fonts/hanken-grotesk-normal.woff2") format("woff2"); }
@@ -300,8 +300,8 @@
       $('#tracks').innerHTML = table(['Song', 'Plays', 'Streams', 'Listeners', 'Finished', 'Avg listen'], (d.tracks || []).map(function (r) {
         return [esc(r.title), num(r.plays), num(r.streams_30s), num(r.listeners), num(r.completions), mmss(r.avg_listen_s)];
       }));
-      $('#sources').innerHTML = bars((d.sources || []).map(function (r) { return [prettySource(r.source), r.plays, num(r.plays) + ' · ' + num(r.streams) + ' streams']; }));
-      $('#places').innerHTML = bars((d.places || []).map(function (r) { return [placeName(r), r.plays, num(r.plays) + ' · ' + num(r.listeners) + ' people']; }));
+      $('#sources').innerHTML = bars((d.sources || []).map(function (r) { return [prettySource(r.source), r.plays, num(r.plays) + ' plays, ' + num(r.streams) + ' streams']; }));
+      $('#places').innerHTML = bars((d.places || []).map(function (r) { return [placeName(r), r.plays, num(r.plays) + ' plays, ' + num(r.listeners) + ' people']; }));
       $('#devices').innerHTML = bars((d.devices || []).map(function (r) { return [cap(r.device || 'unknown'), r.plays, num(r.plays)]; }));
       $('#visit-sources').innerHTML = bars((d.visit_sources || []).map(function (r) { return [prettySource(r.source), r.views, num(r.views)]; }));
       $('#pages').innerHTML = bars((d.pages || []).map(function (r) { return [r.page || '/', r.views, num(r.views)]; }));

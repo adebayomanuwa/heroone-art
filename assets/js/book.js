@@ -43,7 +43,7 @@
       '<section class="bk" role="dialog" aria-modal="false" aria-labelledby="bk-title" hidden>' +
         '<header class="bk__head">' +
           '<div class="bk__mark">' + (A.head ? A.head('bk') : '<img src="/assets/img/auracle/auracle-face-160.webp" alt="">') + '</div>' +
-          '<div class="bk__title"><h2 id="bk-title">3nity Auracle</h2><p class="bk__status" data-field="listening"><i></i><span>Booking desk · Hero One</span></p></div>' +
+          '<div class="bk__title"><h2 id="bk-title">3nity Auracle</h2><p class="bk__status" data-field="listening"><i></i><span>Booking desk for Hero One</span></p></div>' +
           '<button class="bk__icon bk__restart" type="button" aria-label="Start over" title="Start over">⟲</button>' +
           '<button class="bk__icon bk__x" type="button" aria-label="Close">×</button>' +
         '</header>' +
@@ -101,7 +101,7 @@
   }
 
   function greet() {
-    say('I’m **3nity Auracle**. I’ll take your request to Hero One’s desk.\n\n**Booking** · mraltd@yahoo.com\n**Management** · millenialrenaissance@yahoo.com\n\nWhat would you like to talk about?',
+    say('I’m **3nity Auracle**. I’ll take your request to Hero One’s desk.\n\n**Booking** at mraltd@yahoo.com\n**Management** at millenialrenaissance@yahoo.com\n\nWhat would you like to talk about?',
       TOPICS.map(function (t) { return { label: t.label, act: 'topic', val: t.id }; }), 300);
   }
   var ASK = {
@@ -156,8 +156,8 @@
     st.step = 'review'; sset(st);
     var d = st.data, desk = DESK[d.desk || 'booking'];
     var card = '<dl class="bk-card">' +
-      row('To', desk.name + ' · ' + desk.email) + row('About', d.topicLabel) + row('From', d.name) + row('Reply to', d.email) +
-      (d.when ? row('When / where', d.when) : '') + row('Message', d.message) + '</dl>';
+      row('To', desk.name + ', ' + desk.email) + row('About', d.topicLabel) + row('From', d.name) + row('Reply to', d.email) +
+      (d.when ? row('When or where', d.when) : '') + row('Message', d.message) + '</dl>';
     mood('thinking');
     setTimeout(function () {
       push({ who: 'a', text: 'Here’s your request. Send it to the desk?', card: card,
@@ -168,11 +168,11 @@
   function row(k, v) { return '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>'; }
   function plain() {
     var d = st.data;
-    return 'About: ' + d.topicLabel + '\nFrom: ' + d.name + '\nReply to: ' + d.email + (d.when ? '\nWhen / where: ' + d.when : '') + '\n\n' + d.message + '\n\nSent from heroone.art';
+    return 'About: ' + d.topicLabel + '\nFrom: ' + d.name + '\nReply to: ' + d.email + (d.when ? '\nWhen or where: ' + d.when : '') + '\n\n' + d.message + '\n\nSent from heroone.art';
   }
   function mailto() {
     var d = st.data, desk = DESK[d.desk || 'booking'];
-    return 'mailto:' + desk.email + '?subject=' + encodeURIComponent('Hero One · ' + d.topicLabel + ' · ' + d.name) + '&body=' + encodeURIComponent(plain());
+    return 'mailto:' + desk.email + '?subject=' + encodeURIComponent('Hero One, ' + d.topicLabel + ', ' + d.name) + '&body=' + encodeURIComponent(plain());
   }
   function send() {
     var d = st.data;
