@@ -20,7 +20,7 @@ listening ─────── POST /api/collect ──▶ adds city/country (V
 ```
 
 - **The songs are never public.** They sit in a private Supabase bucket. Each play gets its own signed link that expires (1 hour by default), so there's no permanent URL to share or scrape.
-- **Your data is first-party.** No Google Analytics and no third-party trackers. Every event goes into your own Postgres table, and you can export it any time.
+- **Listening stats stay first-party.** Plays, streams, and visits also go into your own Postgres table, and you can export them any time. Page views are sent to Google Analytics 4 (`G-4YQZRT2G2B`) as well.
 - **Location** comes from Vercel's edge headers (country, region, city). No IP lookups, and raw IPs are never stored. A salted hash that changes daily counts unique listeners.
 - **What counts as a stream:** 30 seconds listened (the industry standard). "Finished" means the listener reached 90% and heard at least half of the song.
 - **Your own plays don't count.** Opening `/studio/` once excludes that browser. You can switch it back on the studio page.

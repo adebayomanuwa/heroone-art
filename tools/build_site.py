@@ -103,6 +103,13 @@ FOOTER = f'''<footer class="site-footer">
     </div>
   </footer>'''
 
+GA_TAG = '''  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YQZRT2G2B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4YQZRT2G2B');
+  </script>'''
 PERSIST_HEAD = '''  <link rel="stylesheet" href="/assets/css/player.css" data-hx-persist>
   <link rel="stylesheet" href="/assets/css/book.css" data-hx-persist>'''
 PERSIST_TAIL = '''  <script src="/assets/js/music-config.js" data-hx-persist></script>
@@ -118,6 +125,7 @@ def page(path, title, desc, body, *, active='', image='/assets/img/og-image.jpg'
     return f'''<!doctype html>
 <html lang="en">
 <head>
+{GA_TAG}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="{'#06080f' if theme == 'dark' else '#f6f5f2'}">
@@ -316,6 +324,7 @@ def paper(path, title, desc, inner, crumbs):
     return f'''<!doctype html>
 <html lang="en">
 <head>
+{GA_TAG}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
