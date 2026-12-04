@@ -84,6 +84,7 @@ def page(key, rec, other_key, other, n, total):
   <link rel="stylesheet" href="/assets/css/credits.css">
   <link rel="stylesheet" href="/assets/css/player.css" data-hx-persist>
   <link rel="stylesheet" href="/assets/css/book.css" data-hx-persist>
+  <link rel="stylesheet" href="/assets/css/inner-circle.css" data-hx-persist>
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -137,6 +138,7 @@ def page(key, rec, other_key, other, n, total):
   <script src="/assets/js/music-config.js" data-hx-persist></script>
   <script src="/assets/js/player.js" data-hx-persist></script>
   <script src="/assets/js/book.js" data-hx-persist></script>
+  <script src="/assets/js/inner-circle.js" data-hx-persist></script>
 </body>
 </html>
 '''

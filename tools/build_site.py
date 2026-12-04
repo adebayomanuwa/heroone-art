@@ -111,10 +111,12 @@ GA_TAG = '''  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4
     gtag('config', 'G-4YQZRT2G2B');
   </script>'''
 PERSIST_HEAD = '''  <link rel="stylesheet" href="/assets/css/player.css" data-hx-persist>
-  <link rel="stylesheet" href="/assets/css/book.css" data-hx-persist>'''
+  <link rel="stylesheet" href="/assets/css/book.css" data-hx-persist>
+  <link rel="stylesheet" href="/assets/css/inner-circle.css" data-hx-persist>'''
 PERSIST_TAIL = '''  <script src="/assets/js/music-config.js" data-hx-persist></script>
   <script src="/assets/js/player.js" data-hx-persist></script>
-  <script src="/assets/js/book.js" data-hx-persist></script>'''
+  <script src="/assets/js/book.js" data-hx-persist></script>
+  <script src="/assets/js/inner-circle.js" data-hx-persist></script>'''
 
 def page(path, title, desc, body, *, active='', image='/assets/img/og-image.jpg', theme='dark', css=('/assets/css/site.css',),
          chrome=True, field=False, body_attr='', ld=None, robots=''):
@@ -476,6 +478,10 @@ def refresh_chrome(rel, active=''):
         s = s.replace('<link rel="stylesheet" href="/assets/css/player.css" data-hx-persist>', '<link rel="stylesheet" href="/assets/css/player.css" data-hx-persist>\n  <link rel="stylesheet" href="/assets/css/book.css" data-hx-persist>')
     if 'book.js' not in s:
         s = s.replace('<script src="/assets/js/player.js" data-hx-persist></script>', '<script src="/assets/js/player.js" data-hx-persist></script>\n  <script src="/assets/js/book.js" data-hx-persist></script>')
+    if 'inner-circle.css' not in s:
+        s = re.sub(r'(<link rel="stylesheet" href="/assets/css/book\.css(?:\?v=[0-9a-f]+)?" data-hx-persist>)', r'\1\n  <link rel="stylesheet" href="/assets/css/inner-circle.css" data-hx-persist>', s)
+    if 'inner-circle.js' not in s:
+        s = re.sub(r'(<script src="/assets/js/book\.js(?:\?v=[0-9a-f]+)?" data-hx-persist></script>)', r'\1\n  <script src="/assets/js/inner-circle.js" data-hx-persist></script>', s)
     open(p, 'w', encoding='utf-8').write(s)
     print('chrome', '/' + rel)
 

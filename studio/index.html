@@ -199,6 +199,17 @@
     </section>
 
     <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2>Inner Circle</h2>
+          <p class="sub">Emails joined through the Inner Circle invitation on heroone.art.</p>
+        </div>
+        <button class="btn" type="button" id="copy-circle" hidden>Copy emails</button>
+      </div>
+      <div class="tscroll" id="subscribers"></div>
+    </section>
+
+    <section class="card">
       <h2>Trackable share link</h2>
       <p class="sub">Tag every link you post. Plays from that link show under its source above.</p>
       <form class="utm" id="utm">
@@ -265,9 +276,35 @@
         return '<tr><td>' + new Date(b.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + esc(b.topic_label || b.topic) + '<br><small style="color:var(--ink-3)">' + esc(b.desk) + '</small></td><td>' + esc(b.name) + '<br><a href="mailto:' + esc(b.email) + '?subject=' + subj + '">' + esc(b.email) + '</a></td><td>' + esc(b.when_where || '') + '</td><td style="white-space:normal;min-width:240px">' + esc(b.message) + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="empty">No requests yet.</p>';
     }
+    function fetchSubscribers() {
+      if (!live) return Promise.resolve([
+        { created_at: new Date(Date.now() - 18e5).toISOString(), email: 'listener@example.com', page: '/music/', source: 'direct', city: 'London', country: 'CA', status: 'active' },
+      ]);
+      return sb.rpc('heroone_studio_subscribers', { p_limit: 500 }).then(function (r) { if (r.error) throw r.error; return r.data || []; });
+    }
+    var circleEmails = [];
+    function renderSubscribers(list) {
+      circleEmails = list.map(function (s) { return s.email; }).filter(Boolean);
+      var copyBtn = $('#copy-circle');
+      if (copyBtn) copyBtn.hidden = !circleEmails.length;
+      $('#subscribers').innerHTML = list.length ? '<table><thead><tr><th>Joined</th><th>Email</th><th>Page</th><th>Source</th><th>From</th></tr></thead><tbody>' + list.map(function (s) {
+        return '<tr><td>' + new Date(s.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</td><td><a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a></td><td>' + esc(s.page || '/') + '</td><td>' + esc(prettySource(s.source)) + '</td><td>' + esc(placeName(s)) + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="empty">No members yet.</p>';
+    }
+    if ($('#copy-circle')) {
+      $('#copy-circle').addEventListener('click', function () {
+        var btn = this;
+        if (!circleEmails.length || !navigator.clipboard) return;
+        navigator.clipboard.writeText(circleEmails.join(', ')).then(function () {
+          btn.textContent = 'Copied ' + circleEmails.length;
+          setTimeout(function () { btn.textContent = 'Copy emails'; }, 2000);
+        }).catch(function () {});
+      });
+    }
     function load() {
       document.body.classList.add('loading');
       fetchBookings().then(renderBookings).catch(function () { $('#bookings').innerHTML = '<p class="empty">Bookings unavailable.</p>'; });
+      fetchSubscribers().then(renderSubscribers).catch(function () { $('#subscribers').innerHTML = '<p class="empty">Inner Circle unavailable until migration is run.</p>'; });
       fetchStats().then(function (d) { render(d); }).catch(function (e) {
         var msg = /not authorised/i.test(e.message || '') ? 'This account isn’t on the studio list. Add its email to heroone.studio_admins in Supabase.' : (e.message || 'Could not load stats.');
         setBanner('warn', '<strong>Couldn’t load stats.</strong> ' + esc(msg));
