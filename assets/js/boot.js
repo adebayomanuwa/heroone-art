@@ -53,7 +53,7 @@
     charge0: 2500, charge1: 3650,
     hush: 3650, strike: 3850,
     letters: 4250, caption: 5000,
-    ready: 5900, sheenEvery: 7000,
+    ready: 5900, sheenEvery: Math.max(1500, parseFloat(root.dataset.sheenEvery) || 7000),
   };
 
   // The H bolt, traced from the original lettering at 528 × 960 (logo units 1568 × 960).
@@ -255,26 +255,13 @@
 
   /* ─────────────── Audio (synthesised, opt-in) ─────────────── */
 
-  const Audio = (() => {
-    let ctx = null, master = null, drone = null, on = false;
-    const noiseBuf = () => {
-      const b = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
-      const d = b.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      return b;
-    };
-    let nb = null;
-    function ensure() {
-      if (ctx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      ctx = new AC();
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -14; comp.ratio.value = 4;
-      master = ctx.createGain(); master.gain.value = 0.8;
-      master.connect(comp).connect(ctx.destination);
-      nb = noiseBuf();
-    }
+  // One synth, two outputs: live (AudioContext, after a gesture) and offline
+  // (OfflineAudioContext, for rendering the Reel soundtrack). Every voice takes
+  // an absolute start time t, so a recorded cue log replays sample-accurately.
+  function createSynth(ctx, out) {
+    const nb = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     function env(node, t0, a, peak, d) {
       node.gain.setValueAtTime(0.0001, t0);
       node.gain.exponentialRampToValueAtTime(peak, t0 + a);
@@ -285,26 +272,18 @@
       const f = ctx.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(f0, t0);
       if (f1) f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
       const g = ctx.createGain(); env(g, t0, a, peak, dur);
-      s.connect(f).connect(g).connect(master); s.start(t0); s.stop(t0 + dur + 0.1);
+      s.connect(f).connect(g).connect(out); s.start(t0); s.stop(t0 + dur + 0.1);
     }
     function tone(t0, type, f0, f1, dur, peak, a = 0.005) {
       const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t0);
       if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
       const g = ctx.createGain(); env(g, t0, a, peak, dur);
-      o.connect(g).connect(master); o.start(t0); o.stop(t0 + a + dur + 0.05);
+      o.connect(g).connect(out); o.start(t0); o.stop(t0 + a + dur + 0.05);
     }
     return {
-      get on() { return on; },
-      set(v) {
-        on = v;
-        if (on) { ensure(); ctx && ctx.resume(); }
-        else this.stopDrone(true);
-      },
-      tick() { if (!on || !ctx) return; const t = ctx.currentTime; tone(t, 'square', 2400, 1800, 0.03, 0.035); },
-      ok() { if (!on || !ctx) return; const t = ctx.currentTime; tone(t, 'sine', 1320, 0, 0.07, 0.05); },
-      startDrone(dur) {
-        if (!on || !ctx || drone) return;
-        const t = ctx.currentTime;
+      tick(t) { tone(t, 'square', 2400, 1800, 0.03, 0.035); },
+      ok(t) { tone(t, 'sine', 1320, 0, 0.07, 0.05); },
+      drone(t, dur) {
         const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + dur);
         const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 9;
         f.frequency.setValueAtTime(160, t); f.frequency.exponentialRampToValueAtTime(3200, t + dur);
@@ -313,55 +292,125 @@
           o.frequency.setValueAtTime(42, t); o.frequency.exponentialRampToValueAtTime(118, t + dur);
           o.detune.value = det; o.connect(f); o.start(t); return o;
         });
-        f.connect(g).connect(master);
-        drone = { g, oscs };
+        f.connect(g).connect(out);
+        return { g, oscs, t, dur };
       },
-      stopDrone(hard) {
-        if (!drone || !ctx) return;
-        const t = ctx.currentTime;
-        drone.g.gain.cancelScheduledValues(t);
-        drone.g.gain.setValueAtTime(drone.g.gain.value, t);
-        drone.g.gain.exponentialRampToValueAtTime(0.0001, t + (hard ? 0.02 : 0.25));
-        drone.oscs.forEach((o) => o.stop(t + 0.3));
-        drone = null;
+      stopDrone(d, t, hard) {
+        if (!d) return;
+        d.g.gain.cancelScheduledValues(t);
+        // Where the ramp had got to by t (exponential from 0.0001 to 0.32).
+        const k = Math.min(1, Math.max(0, (t - d.t) / d.dur));
+        d.g.gain.setValueAtTime(0.0001 * Math.pow(0.32 / 0.0001, k), t);
+        d.g.gain.exponentialRampToValueAtTime(0.0001, t + (hard ? 0.02 : 0.25));
+        d.oscs.forEach((o) => o.stop(t + 0.3));
       },
-      strike() {
-        if (!on || !ctx) return;
-        const t = ctx.currentTime;
+      strike(t) {
         noise(t, 0.09, 'highpass', 2200, 0, 0.9, 0.001);          // crack
         noise(t + 0.01, 2.6, 'lowpass', 7000, 140, 0.75, 0.01);    // thunder body
         noise(t + 0.18, 1.8, 'bandpass', 400, 90, 0.35, 0.05);     // roll
         tone(t, 'sine', 96, 26, 1.6, 0.95, 0.004);                 // sub drop
         tone(t, 'triangle', 196, 98, 0.5, 0.2, 0.002);
       },
-      crackle() {
-        if (!on || !ctx) return;
-        const t = ctx.currentTime;
-        for (let i = 0; i < 4; i++) noise(t + i * rand(0.01, 0.03), 0.03, 'highpass', 3500, 0, rand(0.05, 0.14), 0.001);
+      crackle(t) { for (let i = 0; i < 4; i++) noise(t + i * rand(0.01, 0.03), 0.03, 'highpass', 3500, 0, rand(0.05, 0.14), 0.001); },
+      chime(t) { [659.25, 987.77, 1318.5, 1975.5].forEach((f, i) => tone(t + i * 0.06, 'sine', f, 0, 2.2 - i * 0.3, 0.07 - i * 0.012, 0.01)); },
+      land(t, i) { tone(t, 'sine', 520 + i * 70, 260, 0.12, 0.05); },
+    };
+  }
+
+  function makeMaster(ctx) {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 4;
+    const master = ctx.createGain(); master.gain.value = 0.8;
+    master.connect(comp).connect(ctx.destination);
+    return master;
+  }
+
+  const Audio = (() => {
+    let ctx = null, synth = null, drone = null, on = false;
+    // In capture mode the recorder supplies a log; every cue is noted with its
+    // timeline time whether or not live sound is on.
+    const log = (name, ...args) => { if (window.__H1_AUDIO_LOG) window.__H1_AUDIO_LOG.push([name, clock / SPEED, ...args]); };
+    function ensure() {
+      if (ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      synth = createSynth(ctx, makeMaster(ctx));
+    }
+    const live = () => on && ctx;
+    return {
+      get on() { return on; },
+      set(v) {
+        on = v;
+        if (on) { ensure(); ctx && ctx.resume(); }
+        else this.stopDrone(true);
       },
-      chime() {
-        if (!on || !ctx) return;
-        const t = ctx.currentTime;
-        [659.25, 987.77, 1318.5, 1975.5].forEach((f, i) => tone(t + i * 0.06, 'sine', f, 0, 2.2 - i * 0.3, 0.07 - i * 0.012, 0.01));
+      tick() { log('tick'); if (live()) synth.tick(ctx.currentTime); },
+      ok() { log('ok'); if (live()) synth.ok(ctx.currentTime); },
+      startDrone(dur) {
+        log('drone', dur);
+        if (!live() || drone) return;
+        drone = synth.drone(ctx.currentTime, dur);
       },
-      land(i) { if (!on || !ctx) return; const t = ctx.currentTime; tone(t, 'sine', 520 + i * 70, 260, 0.12, 0.05); },
+      stopDrone(hard) {
+        log('stopDrone', !!hard);
+        if (!drone || !ctx) return;
+        synth.stopDrone(drone, ctx.currentTime, hard);
+        drone = null;
+      },
+      strike() { log('strike'); if (live()) synth.strike(ctx.currentTime); },
+      crackle() { log('crackle'); if (live()) synth.crackle(ctx.currentTime); },
+      chime() { log('chime'); if (live()) synth.chime(ctx.currentTime); },
+      land(i) { log('land', i); if (live()) synth.land(ctx.currentTime, i); },
     };
   })();
+
+  // Render a recorded cue log to a 48 kHz stereo WAV (base64), for the Reel.
+  async function renderAudio(events, seconds, offsetMs = 0) {
+    const sr = 48000;
+    const octx = new OfflineAudioContext(2, Math.ceil(sr * seconds), sr);
+    const syn = createSynth(octx, makeMaster(octx));
+    let d = null;
+    const at = (ms) => Math.max(0, (ms - offsetMs) / 1000);
+    for (const [name, ms, a] of events) {
+      const t = at(ms);
+      if (t >= seconds) continue;
+      if (name === 'drone') { if (!d) d = syn.drone(t, a); }
+      else if (name === 'stopDrone') { syn.stopDrone(d, t, a); d = null; }
+      else if (name === 'land') syn.land(t, a);
+      else if (syn[name]) syn[name](t);
+    }
+    const buf = await octx.startRendering();
+    // 16-bit PCM WAV
+    const ch = [buf.getChannelData(0), buf.getChannelData(1)], n = buf.length;
+    const view = new DataView(new ArrayBuffer(44 + n * 4));
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); view.setUint32(4, 36 + n * 4, true); str(8, 'WAVE'); str(12, 'fmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
+    view.setUint32(24, sr, true); view.setUint32(28, sr * 4, true); view.setUint16(32, 4, true); view.setUint16(34, 16, true);
+    str(36, 'data'); view.setUint32(40, n * 4, true);
+    let o = 44;
+    for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) { const v = Math.max(-1, Math.min(1, ch[c][i])); view.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2; }
+    const bytes = new Uint8Array(view.buffer);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
 
   const SOUND_KEY = 'h1boot:sound';
   function setSound(v) {
     Audio.set(v);
-    soundBtn.setAttribute('aria-pressed', String(v));
-    soundLbl.textContent = v ? 'Sound on' : 'Sound off';
+    soundBtn?.setAttribute('aria-pressed', String(v));
+    if (soundLbl) soundLbl.textContent = v ? 'Sound on' : 'Sound off';
     try { localStorage.setItem(SOUND_KEY, v ? '1' : '0'); } catch (_) {}
     if (v && clock > T.charge0 && clock < T.strike) Audio.startDrone((T.strike - clock) / 1000 / SPEED);
   }
-  soundBtn.addEventListener('click', () => setSound(!Audio.on));
+  soundBtn?.addEventListener('click', () => setSound(!Audio.on));
   // Browsers only allow audio after a gesture: remember the wish and arm on first touch.
   let wantSound = false;
   try { wantSound = localStorage.getItem(SOUND_KEY) === '1'; } catch (_) {}
   if (wantSound) {
-    soundBtn.setAttribute('aria-pressed', 'true'); soundLbl.textContent = 'Sound on';
+    soundBtn?.setAttribute('aria-pressed', 'true'); if (soundLbl) soundLbl.textContent = 'Sound on';
     const arm = () => { if (!Audio.on) setSound(true); };
     window.addEventListener('pointerdown', arm, { once: true });
     window.addEventListener('keydown', arm, { once: true });
@@ -861,9 +910,9 @@
 
   // With auto-exit on, "Skip" means "take me to the site", not "show me the end".
   const skipOrLeave = () => (AUTO_EXIT ? exit() : skip());
-  root.querySelector('[data-skip]').addEventListener('click', skipOrLeave);
-  root.querySelector('[data-enter]').addEventListener('click', exit);
-  root.querySelector('[data-replay]').addEventListener('click', () => { running = false; play(0); });
+  root.querySelector('[data-skip]')?.addEventListener('click', skipOrLeave);
+  root.querySelector('[data-enter]')?.addEventListener('click', exit);
+  root.querySelector('[data-replay]')?.addEventListener('click', () => { running = false; play(0); });
   document.querySelector('[data-replay-site]')?.addEventListener('click', () => play(0));
 
   const onKey = (e) => {
@@ -895,7 +944,7 @@
   }
   if (GATED) (window.__heroCleanup = window.__heroCleanup || []).push(teardown);
 
-  window.HeroOneBoot = { play, skip, exit };
+  window.HeroOneBoot = { play, skip, exit, renderAudio, get clock() { return clock; } };
 
   if (ONCE) {
     let done = false;
