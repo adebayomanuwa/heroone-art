@@ -164,7 +164,12 @@
 
   // Logo units → screen pixels, read from the live (tilted, shifted) mark box.
   let mrect = { left: 0, top: 0, width: 1, height: 1 };
-  const toScreen = (x, y) => [mrect.left + (x / VB.w) * mrect.width, mrect.top + (y / VB.h) * mrect.height];
+  // hOff: how far the H stands from its home in the wordmark (px). It is zero
+  // through the boot; while the H waits to be tapped it sits at the centre of
+  // the screen, and everything drawn on the H (arcs, sparks, the tap target,
+  // the bolt-in hole) follows it through here.
+  let hOff = [0, 0];
+  const toScreen = (x, y) => [mrect.left + (x / VB.w) * mrect.width + hOff[0], mrect.top + (y / VB.h) * mrect.height + hOff[1]];
   const unit = () => mrect.width / VB.w;
 
   /* ─────────────── Particles ─────────────── */
@@ -459,6 +464,9 @@
   let fired = new Set();
   let ready = false;
   let exiting = null;      // exit animation state
+  let homing = false;      // tapped: the H is gliding home before it bolts in
+  let soloP = 0, soloTo = 0; // 0 = H at home, 1 = H alone at the centre
+  const GLIDE = 950;
   let idle = { nextArc: 0, nextSheen: 0 };
   let tilt = { x: 0, y: 0, tx: 0, ty: 0 };
   let exitTimer = 0;
@@ -533,8 +541,9 @@
     if (!instant) { root.classList.add('is-sheen'); Audio.chime(); }
   });
   cue(T.ready, 'ready', (instant) => {
-    root.classList.add('is-ready');
+    root.classList.add('is-ready', 'is-solo');
     ready = true;
+    soloTo = 1;
     idle.nextArc = clock + 1800;
     idle.nextSheen = clock + T.sheenEvery;
     announce.textContent = 'Hero One is ready. Press the H to enter.';
@@ -558,6 +567,20 @@
     const t = clock;
     mrect = mark.getBoundingClientRect();
     const u = unit();
+    // The H glides between home and the centre of the screen.
+    soloP = soloTo ? Math.min(1, soloP + dt / GLIDE) : Math.max(0, soloP - dt / GLIDE);
+    {
+      const g = easeInOut(soloP);
+      const hx = mrect.left + (264 / VB.w) * mrect.width;
+      hOff = [(W / 2 - hx) * g, 0];   // across to the centre, level with the wordmark (which is centred)
+      glyphH.style.translate = g ? `${hOff[0].toFixed(2)}px ${hOff[1].toFixed(2)}px` : '';
+    }
+    if (homing && soloP === 0) {
+      // Home: now the full bolt-in.
+      homing = false;
+      exiting = { start: clock, struck: false, bolt: null };
+      Audio.startDrone(X.strike / 1000 / SPEED);
+    }
     if (hBtn) {
       const [x0, y0] = toScreen(0, 0), [x1, y1] = toScreen(528, 960);
       hBtn.style.left = `${x0.toFixed(1)}px`; hBtn.style.top = `${y0.toFixed(1)}px`;
@@ -827,6 +850,7 @@
   function reset() {
     clearTimeout(exitTimer);
     fired = new Set(); ready = false; exiting = null; strike = null;
+    homing = false; soloP = 0; soloTo = 0; hOff = [0, 0]; glyphH.style.translate = '';
     sparks = []; arcs = []; rings = [];
     root.classList.remove(...[...root.classList].filter((c) => c.startsWith('is-')));
     root.style.clipPath = ''; glyphH.style.filter = '';
@@ -882,14 +906,15 @@
   const X = { strike: 440, hold: 640, done: 1500 };
 
   function exit() {
-    if (exiting || !running) return;
+    if (exiting || homing || !running) return;
     if (!ready) skip();
     clearTimeout(exitTimer);
-    root.classList.add('is-exiting');
+    root.classList.add('is-exiting');    // the pump stops and the H stops taking taps
+    root.classList.remove('is-solo');    // "ero One" lights up as the H returns
     announce.textContent = 'Entering Hero One.';
     if (reduceMotion) { finish(); return; }
-    exiting = { start: clock, struck: false, bolt: null };
-    Audio.startDrone(X.strike / 1000 / SPEED);
+    soloTo = 0;
+    homing = true;                       // render() starts the bolt-in once the H is home
   }
 
   function drawExit(dt) {

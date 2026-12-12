@@ -191,7 +191,7 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
   transform: none;
   transition: transform 1400ms var(--ease);
 }
-.h1boot.is-ready .h1boot__shift { transform: translateY(-5vh); }
+.h1boot.is-ready .h1boot__shift { transform: none; }
 
 .h1boot .h1boot__mark {
   position: relative;
@@ -271,6 +271,22 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
     filter 900ms var(--ease) calc(var(--i) * 85ms);
 }
 .h1boot.is-letters .glyph--l { opacity: 1; transform: translate3d(0, 0, 14px); filter: drop-shadow(0 10px 18px rgb(0 0 0 / .5)); }
+
+/* While the H waits alone at the centre, "ero One" stays in its place in the
+   background and blinks with the H's heartbeat, rippling outward letter by letter.
+   On a tap the H glides home and the letters light up to meet it. */
+.h1boot.is-solo .glyph--l {
+  opacity: .22;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / .5)) blur(max(1.6px, .55cqw));
+  transition: opacity 900ms var(--ease), filter 900ms var(--ease);
+  animation: h1-ero-blink 1.6s cubic-bezier(.3, 0, .2, 1) calc(1.2s + var(--i) * 55ms) infinite;
+}
+@keyframes h1-ero-blink {
+  0%, 40%, 100% { opacity: .22; }
+  9%            { opacity: .72; }
+  17%           { opacity: .16; }
+  28%           { opacity: .5; }
+}
 
 .h1boot .glyph--e1 { --src: url("/assets/img/brand/lettering/e-lowercase.png"); --i: 0; --dx: -12cqw; --sd: 160ms; left: 27.487%; top: 45.625%; width: 9.630%; height: 16.354%; }
 .h1boot .glyph--r { --src: url("/assets/img/brand/lettering/r-lowercase.png"); --i: 1; --dx: -22cqw; --sd: 230ms; left: 38.967%; top: 45.625%; width: 6.952%; height: 15.729%; }
@@ -365,6 +381,26 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
   transform-origin: 50% 52%;
   animation: h1-pump 1.6s cubic-bezier(.3, 0, .2, 1) 1.2s infinite;
 }
+/* The gold, held back: a dark veil cut to the H's own shape dims it while it
+   waits. It deepens on every beat, so the gold pulls in as the outline pushes out. */
+.h1boot .glyph--H::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--ink);
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+          mask: var(--src) center / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 600ms var(--ease);
+}
+.h1boot.is-ready:not(.is-exiting) .glyph--H::before {
+  opacity: .5;
+  animation: h1-veil 1.6s cubic-bezier(.3, 0, .2, 1) 1.2s infinite;
+}
+@keyframes h1-veil {
+  0%, 46%, 100% { opacity: .5; }
+  9%            { opacity: .7; }
+  19%           { opacity: .46; }
+  28%           { opacity: .62; }
+}
 /* The H's traced outline rides on the H itself, so it pumps with it: an edge of
    light with a spark running round it, saying "this is the thing to press". */
 .h1boot .h-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; transition: opacity 900ms var(--ease) 300ms; scale: 1.08; transform-origin: 50% 50%; }
@@ -373,29 +409,42 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
 .h1boot .h-line__edge { stroke: var(--gold-bright); stroke-width: 1.8; }
 .h1boot .h-line__run  { stroke: #fffbea; stroke-width: 2.6; stroke-dasharray: 90 910; filter: drop-shadow(0 0 4px #fff3c4); animation: h1-run 3.2s linear infinite; }
 @keyframes h1-run { to { stroke-dashoffset: -1000; } }
-.h1boot.is-ready:not(.is-exiting) .h-line { opacity: 1; }
+.h1boot.is-ready:not(.is-exiting) .h-line {
+  opacity: 1;
+  animation: h1-line-pump 1.6s cubic-bezier(.3, 0, .2, 1) 1.2s infinite;
+}
 .h1boot.is-exiting .h-line { opacity: 0; transition: opacity 150ms ease; }
 
-/* A heartbeat: a strong beat, a softer echo, then rest. Each beat flares the gold. */
+/* A heartbeat: a strong beat, a softer echo, then rest. The gold contracts on
+   each beat while its outline swells (its own scale cancels the gold's, so on
+   screen the outline beats 1.08 → 1.20 → 1.07 → 1.14 → 1.08). */
 @keyframes h1-pump {
-  0%, 46%, 100% { scale: 1;    filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 4px rgb(var(--gold-rgb) / 0)); }
-  9%            { scale: 1.11; filter: brightness(1.22) drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 30px rgb(var(--gold-rgb) / .95)); }
-  19%           { scale: .99;  filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 10px rgb(var(--gold-rgb) / .35)); }
-  28%           { scale: 1.06; filter: brightness(1.12) drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 20px rgb(var(--gold-rgb) / .7)); }
+  0%, 46%, 100% { scale: 1; }
+  9%            { scale: .955; }
+  19%           { scale: 1.006; }
+  28%           { scale: .975; }
 }
-/* Pointer on it: the H swells and holds, lit, ready to be pressed. */
+@keyframes h1-line-pump {
+  0%, 46%, 100% { scale: 1.08; }
+  9%            { scale: 1.255; }
+  19%           { scale: 1.063; }
+  28%           { scale: 1.174; }
+}
+/* Pointer on it: the beat holds, the gold lifts a little and the edge turns white. */
 .h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:hover, > .h1boot__hbtn:focus-visible) .glyph--H {
   animation: none;
-  scale: 1.09;
-  filter: brightness(1.22) drop-shadow(0 0 30px rgb(var(--gold-rgb) / .95)) drop-shadow(0 0 6px rgb(255 250 232 / .8));
-  transition: scale 260ms cubic-bezier(.3, 1.6, .5, 1), filter 200ms ease;
+  scale: 1.04;
+  transition: scale 260ms cubic-bezier(.3, 1.6, .5, 1);
 }
+.h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:hover, > .h1boot__hbtn:focus-visible) .glyph--H::before { animation: none; opacity: .3; }
+.h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:hover, > .h1boot__hbtn:focus-visible) .h-line { animation: none; scale: 1.12; }
 .h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:active) .glyph--H { scale: .96; transition-duration: 90ms; }
 .h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:hover, > .h1boot__hbtn:focus-visible) .h-line__edge { stroke: #fffbea; stroke-width: 2.2; }
 .h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:hover, > .h1boot__hbtn:focus-visible) .h-line__run { animation-duration: 1.2s; }
 @media (prefers-reduced-motion: reduce) {
-  .h1boot.is-ready:not(.is-exiting) .glyph--H { animation: none; }
+  .h1boot.is-ready:not(.is-exiting) .glyph--H, .h1boot.is-ready:not(.is-exiting) .glyph--H::before, .h1boot.is-ready .h-line { animation: none; }
   .h1boot .h-line__run { animation: none; opacity: 0; }
+  .h1boot.is-solo .glyph--l { animation: none; }
 }
 
 
@@ -405,7 +454,7 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
 
 @media (max-width: 1080px), .h1boot (max-aspect-ratio: 4/3) {
   .h1boot .h1boot__shift { transform: translateY(-2vh); }
-  .h1boot.is-ready .h1boot__shift { transform: translateY(-6vh); }
+  .h1boot.is-ready .h1boot__shift { transform: translateY(-2vh); }
   .h1boot .h1boot__mark { width: min(88vw, 760px, calc(46vh * 1.6333)); }
   .h1boot .hud-meta span:not(:first-child) { display: none; }
 }
