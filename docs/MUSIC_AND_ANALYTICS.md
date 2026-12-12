@@ -84,7 +84,7 @@ Untagged visits fall back to the referring site (for example `open.spotify.com` 
 
 The **Book** button on every page opens a 3nity Auracle chat. It asks what the request is about, who's asking, the reply email, when and where, and the details. Then it shows the request before sending.
 
-- Performance, features, production and sync go to **Booking** (mraltd@yahoo.com). Press and management go to **Management** (millenialrenaissance@yahoo.com).
+- Performance, features, production and sync go to **Booking** (i@heroone.art). Press and management go to **Management** (i@heroone.art).
 - **Send to the desk** saves the request privately in `heroone.bookings`. It appears in `/studio/` under *Booking requests*, with a reply link.
 - Every request can also be sent as a ready-made email to the same desk ("Open in my email"). If saving ever fails, that becomes the main button, so a request is never lost.
 - The same migration file creates the table and its two functions (`heroone_log_booking`, `heroone_studio_bookings`).

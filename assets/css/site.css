@@ -731,3 +731,42 @@ p { margin: 0; }
   .header-actions .button { display: inline-flex; }
 }
 @media (prefers-reduced-motion: reduce) { .site-header .site-nav, .site-header .site-nav .nav-big { transition: none; } }
+
+/* Portfolio, slimmer: no label, a smaller headline, logos only underneath. */
+.portfolio--slim { padding: clamp(1.4rem, 3vw, 2.4rem); }
+.portfolio--slim h2 { margin-top: 0; font-size: clamp(1.45rem, 2.4vw, 2.1rem); }
+.portfolio--slim .press-chips { margin-top: 1.1rem; }
+.portfolio--slim .hero-actions { margin-top: 1.3rem; }
+.portfolio--slim .hero-actions .button { flex: 0 0 auto; width: auto; }
+.registry--logos { --lh: clamp(46px, 7vw, 66px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin-top: .6rem; }
+.registry--logos .card { padding: .6rem; border-radius: 16px; }
+.registry--logos .logo { height: var(--lh); width: 100%; }
+.registry--logos .logo--light { border-radius: 10px; }
+.registry--logos img { max-height: calc(var(--lh) * .8); max-width: 82%; }
+
+/* Contact: the 3nity Auracle chat bubble opens booking; then the socials and one address. */
+.contact-solo__inner { display: grid; justify-items: center; gap: 1.5rem; text-align: center; }
+.contact-solo .socials { margin-top: 0; justify-content: center; }
+.auracle-chat {
+  position: relative; display: block; width: 92px; height: 92px; padding: 0; cursor: pointer;
+  border: 1px solid rgb(var(--gold-rgb) / .6); border-radius: 50% 50% 50% 16px;
+  background: #0b0d14;
+  box-shadow: 0 20px 44px -18px rgb(var(--gold-rgb) / .7), inset 0 0 0 3px #06080f;
+  transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s ease, border-color .3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.auracle-chat img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.auracle-chat::before, .auracle-chat::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  border: 1px solid rgb(var(--gold-rgb) / .55);
+  animation: auracle-ring 2.8s cubic-bezier(.2, .6, .3, 1) infinite;
+}
+.auracle-chat::after { animation-delay: 1.4s; }
+@keyframes auracle-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.4); opacity: 0; } }
+.auracle-chat:hover { transform: translateY(-3px) scale(1.05); border-color: var(--gold-bright); box-shadow: 0 24px 50px -16px rgb(var(--gold-rgb) / .85), inset 0 0 0 3px #06080f; }
+.auracle-chat:active { transform: scale(.96); }
+.auracle-chat:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 5px; }
+.contact-mail { font-family: var(--ff-mono); font-size: .9rem; letter-spacing: .06em; color: var(--text-muted); transition: color .25s ease; }
+.contact-mail:hover, .contact-mail:focus-visible { color: var(--gold-bright); }
+@media (prefers-reduced-motion: reduce) { .auracle-chat::before, .auracle-chat::after { animation: none; opacity: 0; } }
+@media (max-width: 420px) { .contact-solo .socials { gap: .45rem; flex-wrap: nowrap; } .contact-solo .social { width: 46px; height: 46px; border-radius: 14px; } }

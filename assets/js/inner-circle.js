@@ -243,7 +243,7 @@
       finishJoined();
     }).catch(function () {
       submitBtn.disabled = false;
-      var mail = 'mailto:mraltd@yahoo.com?subject=' + encodeURIComponent('Hero One Inner Circle') +
+      var mail = 'mailto:i@heroone.art?subject=' + encodeURIComponent('Hero One Inner Circle') +
         '&body=' + encodeURIComponent('Please add ' + email + ' to Hero One’s inner circle.');
       setMsg('Could not connect just now. Try again or <a href="' + mail + '">send by email</a>.', true, true);
     });

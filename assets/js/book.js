@@ -10,8 +10,8 @@
   window.__heroBook = true;
 
   var DESK = {
-    booking: { name: 'Booking', email: 'mraltd@yahoo.com' },
-    management: { name: 'Management', email: 'millenialrenaissance@yahoo.com' },
+    booking: { name: 'Booking', email: 'i@heroone.art' },
+    management: { name: 'Management', email: 'i@heroone.art' },
   };
   var TOPICS = [
     { id: 'performance', label: 'Performance or show', desk: 'booking' },
@@ -53,7 +53,7 @@
           '<input class="bk__hp" tabindex="-1" autocomplete="off" aria-hidden="true" name="website">' +
           '<button class="bk__send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
         '</form>' +
-        '<p class="bk__foot">Requests go to Hero One’s desks only. <a href="mailto:mraltd@yahoo.com">mraltd@yahoo.com</a></p>' +
+        '<p class="bk__foot">Requests go to Hero One’s desks only. <a href="mailto:i@heroone.art">i@heroone.art</a></p>' +
       '</section>';
     host.appendChild(root);
     panel = root.querySelector('.bk'); logEl = root.querySelector('.bk__log'); input = root.querySelector('#bk-in');
@@ -101,7 +101,7 @@
   }
 
   function greet() {
-    say('I’m **3nity Auracle**. I’ll take your request to Hero One’s desk.\n\n**Booking** at mraltd@yahoo.com\n**Management** at millenialrenaissance@yahoo.com\n\nWhat would you like to talk about?',
+    say('I’m **3nity Auracle**. I’ll take your request to Hero One.\n\nWhat would you like to talk about?',
       TOPICS.map(function (t) { return { label: t.label, act: 'topic', val: t.id }; }), 300);
   }
   var ASK = {
@@ -149,7 +149,7 @@
     var t = TOPICS.find(function (x) { return x.id === id; }); if (!t) return;
     if (!typed) me(t.label);
     st.data.topic = t.id; st.data.topicLabel = t.label; st.data.desk = t.desk;
-    say('That goes to the **' + DESK[t.desk].name + '** desk (' + DESK[t.desk].email + ').', null, 380);
+    say('That goes to the **' + DESK[t.desk].name + '** desk.', null, 380);
     setTimeout(function () { ask('name'); }, 900);
   }
   function review() {
