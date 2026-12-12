@@ -35,6 +35,26 @@
   <link rel="preload" href="/assets/img/brand/heroone-wordmark.webp" as="image">
   <link rel="preload" href="/assets/img/gallery/march-2024.webp" as="image">
   <link rel="stylesheet" href="/assets/css/site.css?v=0adec2f060">
+  <link rel="stylesheet" href="/assets/css/boot.css?v=0c107b386f">
+  <script>
+    /* Hero One boot gate. Runs before first paint, on real page loads only (the page
+       swapper never re-runs head scripts). Plays the boot once per session, never for
+       reduced-motion users or crawlers. ?boot=1 forces it, ?boot=0 skips it. */
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search).get('boot');
+        var seen = sessionStorage.getItem('h1boot:done') === '1';
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var bot = /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent);
+        if (q === '1' || (q !== '0' && !seen && !calm && !bot)) {
+          var h = document.documentElement;
+          h.classList.add('h1boot-on', 'h1boot-lock', 'h1boot-hold');
+          // If the boot script never arrives, give the page back.
+          setTimeout(function () { if (!window.HeroOneBoot) h.classList.remove('h1boot-on', 'h1boot-lock', 'h1boot-hold'); }, 5000);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -64,6 +84,142 @@
   <link rel="stylesheet" href="/assets/css/inner-circle.css?v=c7e72e8754" data-hx-persist>
 </head>
 <body>
+  <!-- ═══════════ HERO ONE BOOT SEQUENCE (first visit per session; see the gate in <head>) ═══════════ -->
+  <div class="h1boot" id="h1boot" data-gated data-auto-exit="true" data-once="false" data-h-src="/assets/img/brand/lettering/H-lightning.png" style="display:none">
+    <!-- The H thunderbolt, used wherever the boot would show an arrow. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="h1-bolt" viewBox="0 0 528 960"><path d="M326 2 L327 23 L325 63 L323 282 L314 303 L309 308 L269 313 L193 318 L180 321 L176 325 L165 346 L167 349 L184 350 L203 354 L215 360 L220 367 L219 384 L200 428 L374 429 L381 421 L420 342 L448 296 L524 296 L525 299 L504 338 L484 382 L441 469 L435 478 L433 485 L402 545 L373 607 L331 688 L314 726 L200 956 L203 677 L207 671 L321 672 L326 671 L329 668 L340 645 L338 643 L322 642 L302 636 L292 628 L289 620 L289 611 L294 594 L312 556 L139 555 L133 562 L115 597 L95 620 L85 627 L64 636 L15 644 L4 661 L2 662 L2 659 Z"/></symbol>
+    </svg>
+    <p class="sr-only" aria-live="polite" data-announce>Hero One is starting.</p>
+
+    <canvas class="h1boot__fx h1boot__fx--back" data-fx-back aria-hidden="true"></canvas>
+    <div class="h1boot__grid" aria-hidden="true"></div>
+    <div class="h1boot__scan" aria-hidden="true"></div>
+
+    <div class="h1boot__stage">
+      <div class="h1boot__shift">
+        <div class="h1boot__mark" data-mark aria-hidden="true">
+          <!-- Blueprint layer. Coordinates are the logo's own units (1568 × 960). -->
+          <svg class="bp" viewBox="0 0 1568 960" preserveAspectRatio="none">
+            <g class="bp-guides">
+              <line class="bp-guide bp-draw" pathLength="1" style="--d:0ms"   x1="407" y1="-162" x2="-63" y2="792"/>
+              <line class="bp-guide bp-draw" pathLength="1" style="--d:120ms" x1="655" y1="33"   x2="168" y2="1022"/>
+              <line class="bp-guide bp-guide--gold bp-guide--dash bp-fade" style="--d:300ms" x1="-90" y1="2"   x2="380"  y2="2"/>
+              <line class="bp-guide bp-guide--gold bp-guide--dash bp-fade" style="--d:340ms" x1="-90" y1="956" x2="260"  y2="956"/>
+              <line class="bp-guide bp-guide--dash bp-fade" style="--d:420ms" x1="560" y1="367" x2="1600" y2="367"/>
+              <line class="bp-guide bp-guide--dash bp-fade" style="--d:480ms" x1="430" y1="438" x2="1600" y2="438"/>
+              <line class="bp-guide bp-guide--dash bp-fade" style="--d:540ms" x1="430" y1="595" x2="1600" y2="595"/>
+              <text class="bp-label bp-fade" style="--d:600ms" x="1600" y="358" text-anchor="end">CAP · 367</text>
+              <text class="bp-label bp-fade" style="--d:640ms" x="1600" y="429" text-anchor="end">X-HEIGHT · 438</text>
+              <text class="bp-label bp-fade" style="--d:680ms" x="1600" y="620" text-anchor="end">BASELINE · 595</text>
+              <!-- Height dimension -->
+              <path class="bp-guide bp-guide--gold bp-draw" pathLength="1" style="--d:200ms" d="M-70 2 V956 M-80 2 H-60 M-80 956 H-60"/>
+              <text class="bp-label bp-label--gold bp-fade" style="--d:700ms" transform="translate(-84 480) rotate(-90)" text-anchor="middle">960 U</text>
+              <!-- Slant angle -->
+              <path class="bp-guide bp-guide--gold bp-draw" pathLength="1" style="--d:500ms" d="M2 660 H130 M92 660 A90 90 0 0 0 41.7 579.2"/>
+              <text class="bp-label bp-label--gold bp-fade" style="--d:760ms" x="104" y="626">63.8°</text>
+              <!-- Centroid crosshair -->
+              <g class="bp-fade" style="--d:820ms">
+                <circle class="bp-guide" cx="300" cy="480" r="22"/>
+                <path class="bp-guide" d="M256 480 H344 M300 436 V524"/>
+                <text class="bp-label" x="336" y="516">C₀</text>
+              </g>
+              <!-- Vertices -->
+              <g class="bp-fade" style="--d:900ms">
+                <rect class="bp-vertex" x="322" y="-2" width="8" height="8"/>
+                <rect class="bp-vertex" x="521" y="292" width="8" height="8"/>
+                <rect class="bp-vertex" x="196" y="952" width="8" height="8"/>
+                <rect class="bp-vertex" x="-2" y="656" width="8" height="8"/>
+                <text class="bp-label" x="342" y="10">V01 · 326,002</text>
+                <text class="bp-label" x="545" y="300">V02 · 525,297</text>
+                <text class="bp-label" x="216" y="952">V03 · 200,956</text>
+                <text class="bp-label" x="-16" y="700" text-anchor="end">V04 · 002,660</text>
+              </g>
+            </g>
+            <!-- The H bolt, traced from the original lettering (58 vertices). -->
+            <path class="bp-ghost" data-hpath d=""/>
+            <path class="bp-live bp-trace-glow" data-hpath data-trace d=""/>
+            <path class="bp-live bp-trace" data-hpath data-trace d=""/>
+            <path class="bp-live bp-pulse" data-hpath data-pulse pathLength="1000" d=""/>
+          </svg>
+
+          <div class="glyph glyph--H" data-glyph-h></div>
+          <div class="glyph glyph--l glyph--e1" data-letter></div>
+          <div class="glyph glyph--l glyph--r"  data-letter></div>
+          <div class="glyph glyph--l glyph--o"  data-letter></div>
+          <div class="glyph glyph--l glyph--O"  data-letter></div>
+          <div class="glyph glyph--l glyph--n"  data-letter></div>
+          <div class="glyph glyph--l glyph--e2" data-letter></div>
+        </div>
+
+        <div class="h1boot__caption">
+          <span class="cap-rule"></span>
+          <p class="cap-eyebrow" aria-hidden="true" data-scramble="Beats &amp; Blues Reality Music"></p>
+          <p class="cap-sub" aria-hidden="true" data-scramble="Artist · Producer · Audio Post"></p>
+          <div class="h1boot__cta">
+            <button class="cta cta--enter" type="button" data-enter aria-label="Enter Hero One" title="Enter Hero One"><svg class="h1-bolt" viewBox="0 0 528 960" aria-hidden="true" focusable="false"><use href="#h1-bolt"/></svg></button>
+            <button class="cta cta--ghost" type="button" data-replay>Replay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="h1boot__vignette" aria-hidden="true"></div>
+    <canvas class="h1boot__fx h1boot__fx--front" data-fx-front aria-hidden="true"></canvas>
+    <div class="h1boot__flash" data-flash aria-hidden="true"></div>
+
+    <span class="h1boot__corner h1boot__corner--tl" aria-hidden="true"></span>
+    <span class="h1boot__corner h1boot__corner--tr" aria-hidden="true"></span>
+    <span class="h1boot__corner h1boot__corner--bl" aria-hidden="true"></span>
+    <span class="h1boot__corner h1boot__corner--br" aria-hidden="true"></span>
+
+    <header class="h1boot__hud h1boot__hud--top">
+      <div class="hud-brand">
+        <span class="hud-brand__mark">333BI<i>.TECH</i></span>
+        <span class="hud-brand__sep" aria-hidden="true"></span>
+        <span>Hero One</span>
+      </div>
+      <div class="hud-meta" aria-hidden="true">
+        <span data-tc>T+00:00.000</span>
+        <span>Frame <b data-frame>0000</b></span>
+        <span>Build <b>1.0.0</b></span>
+      </div>
+    </header>
+
+    <aside class="h1boot__console" aria-hidden="true">
+      <div class="con-head">
+        <span class="con-head__l"><span class="con-dot"></span>Hero One · Secure channel</span>
+        <span>333BI.TECH</span>
+      </div>
+      <ol class="con-log" data-log></ol>
+      <div class="con-meter">
+        <div class="con-meter__row"><span>Bolt capacitor</span><b data-charge>0.00 GV</b></div>
+        <div class="con-bar con-bar--charge"><i data-charge-bar></i></div>
+      </div>
+      <div class="con-meter">
+        <div class="con-meter__row"><span>System initialization</span><b data-pct>0%</b></div>
+        <div class="con-bar"><i data-pct-bar></i></div>
+      </div>
+    </aside>
+
+    <footer class="h1boot__hud h1boot__hud--bottom">
+      <div class="hud-coords" aria-hidden="true">
+        <span class="dot"></span>
+        <span>42.9849° N · 81.2453° W</span>
+        <span class="wide">London, ON · Canada</span>
+      </div>
+      <div class="hud-actions">
+        <button class="hud-btn hud-btn--sound" type="button" data-sound aria-pressed="false">
+          <span class="hud-eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-sound-label>Sound off</span>
+        </button>
+        <button class="hud-btn hud-btn--skip" type="button" data-skip>
+          <span><span class="lbl-long">Skip </span>intro</span><span class="hud-btn__circle" aria-hidden="true"><svg class="h1-bolt" viewBox="0 0 528 960" aria-hidden="true" focusable="false"><use href="#h1-bolt"/></svg></span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
@@ -245,7 +401,7 @@
           <span class="eyebrow"><span class="pulse-dot"></span> Philosophy, the Law</span>
           <h2 id="philosophy-title">Variety in Observable Consciousness.</h2>
           <p>Everything involved in seeing and knowing anything happens inside four conditions: time, the choices made, the changes that occur, and the surroundings. Nothing gets a seat outside, not even awareness itself. First stated 20 October 2026, with the full record of its first twelve stress tests.</p>
-          <blockquote class="music-quote">“Beats &amp; Blues is Reality Music: every record carries the place and limit that made it.”<cite>Hero One’s philosophy of music</cite></blockquote>
+          <blockquote class="music-quote">“Beats &amp; Blues, the reality in music. Every tone, melody, hook, note, rhythm, sound is connected. A combination of Soul, Jazz, R&amp;B and some Hip-Hop.”<cite>Hero One’s philosophy of music</cite></blockquote>
           <div class="hero-actions">
             <a class="button button--primary" href="/philosophy/law/">Read the law</a>
             <a class="button button--ghost" href="/philosophy/">All philosophy</a>
@@ -354,6 +510,7 @@
 
 
 
+  <script src="/assets/js/boot.js?v=ee5aa25c72" defer></script>
   <script src="/assets/js/signal-field.js?v=bcf7c0bbe3" defer></script>
   <script src="/assets/js/site.js?v=d8fe58fde4" defer></script>
   <script src="/assets/js/music-config.js?v=23d7e09d51" data-hx-persist></script>
