@@ -138,8 +138,7 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
 .h1boot .hud-meta { display: flex; gap: clamp(10px, 2vw, 28px); }
 .h1boot .hud-meta b { color: var(--text-muted); font-weight: 500; }
 .h1boot .hud-meta [data-tc] { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
-.h1boot .hud-coords { display: flex; gap: 14px; align-items: center; }
-.h1boot .hud-coords .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); animation: h1-blink 1.6s steps(2, jump-none) infinite; }
+.h1boot .hud-actions { margin-left: auto; }
 @keyframes h1-blink { 50% { opacity: .25; } }
 
 .h1boot .hud-actions { display: flex; gap: 10px; }
@@ -362,15 +361,27 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
 .h1boot.is-ready .h1boot__hbtn { pointer-events: auto; }
 .h1boot.is-exiting .h1boot__hbtn { pointer-events: none; }
 .h1boot .h1boot__hbtn:focus { outline: none; } /* focus shows as the H's own glow, below */
-.h1boot.is-ready:not(.is-exiting) .glyph--H { animation: h1-invite 2.6s ease-in-out infinite; }
-@keyframes h1-invite {
-  0%, 100% { filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 0 rgb(var(--gold-rgb) / 0)); }
-  50%      { filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 22px rgb(var(--gold-rgb) / .75)); }
+.h1boot.is-ready:not(.is-exiting) .glyph--H {
+  transform-origin: 50% 52%;
+  animation: h1-pump 1.6s cubic-bezier(.3, 0, .2, 1) 1.2s infinite;
 }
+/* A heartbeat: a strong beat, a softer echo, then rest. Each beat flares the gold. */
+@keyframes h1-pump {
+  0%, 46%, 100% { scale: 1;    filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 4px rgb(var(--gold-rgb) / 0)); }
+  9%            { scale: 1.11; filter: brightness(1.22) drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 30px rgb(var(--gold-rgb) / .95)); }
+  19%           { scale: .99;  filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 10px rgb(var(--gold-rgb) / .35)); }
+  28%           { scale: 1.06; filter: brightness(1.12) drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 20px rgb(var(--gold-rgb) / .7)); }
+}
+/* Pointer on it: the H swells and holds, lit, ready to be pressed. */
 .h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:hover, > .h1boot__hbtn:focus-visible) .glyph--H {
   animation: none;
-  filter: brightness(1.18) drop-shadow(0 0 26px rgb(var(--gold-rgb) / .95)) drop-shadow(0 0 6px rgb(255 250 232 / .8));
-  transition: filter 200ms ease;
+  scale: 1.09;
+  filter: brightness(1.22) drop-shadow(0 0 30px rgb(var(--gold-rgb) / .95)) drop-shadow(0 0 6px rgb(255 250 232 / .8));
+  transition: scale 260ms cubic-bezier(.3, 1.6, .5, 1), filter 200ms ease;
+}
+.h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:active) .glyph--H { scale: .96; transition-duration: 90ms; }
+@media (prefers-reduced-motion: reduce) {
+  .h1boot.is-ready:not(.is-exiting) .glyph--H { animation: none; }
 }
 
 
@@ -382,11 +393,10 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
   .h1boot .h1boot__shift { transform: translateY(-2vh); }
   .h1boot.is-ready .h1boot__shift { transform: translateY(-6vh); }
   .h1boot .h1boot__mark { width: min(88vw, 760px, calc(46vh * 1.6333)); }
-  .h1boot .hud-meta span:not(:first-child), .h1boot .hud-coords span.wide { display: none; }
+  .h1boot .hud-meta span:not(:first-child) { display: none; }
 }
 @media (max-width: 560px) {
   .h1boot .hud-btn--skip .lbl-long { display: none; }
-  .h1boot .hud-coords span:not(.dot):not(:first-of-type) { display: none; }
 }
 
 /* Reduced motion: the boot resolves to its final frame without motion. */
