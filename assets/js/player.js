@@ -333,7 +333,7 @@
           '</div>' +
           '<div class="hx-np">' +
             '<div class="hx-np-top"><img class="hx-np-art" alt="" width="512" height="512">' +
-              '<div class="hx-np-id"><span class="hx-np-no">Beats &amp; Blues</span><h2 class="hx-np-title"></h2><p class="hx-np-sub"></p><p class="hx-np-artist"></p></div></div>' +
+              '<div class="hx-np-id"><h2 class="hx-np-title"></h2><p class="hx-np-sub"></p><p class="hx-np-artist"></p></div></div>' +
             waveHTML('hx-wave--deck', 'Seek') +
             '<div class="hx-np-times"><span class="hx-np-cur" aria-hidden="true">0:00</span><button class="hx-np-dur" type="button" aria-label="Show time remaining">0:00</button></div>' +
             '<div class="hx-np-ctl">' +
@@ -748,7 +748,7 @@
   }
   function render() {
     var t = T(), n = TRACKS.length;
-    el.title.textContent = t.title; el.sub.textContent = t.artist + ', Beats & Blues';
+    el.title.textContent = t.title; el.sub.textContent = t.artist;
     el.artImg.src = t.cover; el.npArt.src = t.art; el.amb.src = t.cover;
     el.npTitle.textContent = t.title; el.npArtist.textContent = t.artist;
     var extra = t.full && t.full !== t.title ? t.full.replace(t.title, '').replace(/^[\s(]+|[\s)]+$/g, '') : '';
