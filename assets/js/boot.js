@@ -617,14 +617,7 @@
       glyphH.style.webkitMaskImage = ''; glyphH.style.maskImage = '';
     }
 
-    // Tilt (parallax) once ready
-    if (!reduceMotion) {
-      tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt / 120);
-      tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt / 120);
-      const breathe = ready ? Math.sin(t / 1900) * 0.8 : 0;
-      mark.style.setProperty('--rx', `${(tilt.y * -7 + breathe).toFixed(3)}deg`);
-      mark.style.setProperty('--ry', `${(tilt.x * 10).toFixed(3)}deg`);
-    }
+    // The wordmark holds still: once ready, only the H moves (its heartbeat, in CSS).
 
     drawBack(t, dt, u);
     drawFront(t, dt, u);
