@@ -107,11 +107,29 @@
     return [pt.x, pt.y];
   });
 
+  // The bolt's vertices, and its roomiest point (centre of the largest circle that
+  // fits inside it). The bolt-in hole grows from there, so it always covers the screen.
+  const H_PTS = [...H_PATH.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+  const H_CORE = (() => {
+    const g = document.createElement('canvas').getContext('2d'), hp = new Path2D(H_PATH);
+    let c = P.centre, r2 = 0;
+    for (let y = 30; y < 950; y += 10) for (let x = 10; x < 520; x += 10) {
+      if (!g.isPointInPath(hp, x, y)) continue;
+      let m = Infinity;
+      for (const [ox, oy] of outline) m = Math.min(m, (ox - x) ** 2 + (oy - y) ** 2);
+      if (m > r2) { r2 = m; c = [x, y]; }
+    }
+    return { c, r: Math.sqrt(r2) };
+  })();
+  // The H is the button: it lives on the root, laid over the glyph every frame.
+  const hBtn = $('.h1boot__hbtn');
+  if (hBtn) root.appendChild(hBtn);
+
   const logRows = LOG.map(([text, , , final]) => {
     const li = document.createElement('li');
     if (final) li.classList.add('is-final');
     li.innerHTML = '<span class="m">›</span><span class="t"></span><span class="s"></span>';
-    logEl.appendChild(li);
+    logEl?.appendChild(li);
     return { li, t: li.querySelector('.t'), s: li.querySelector('.s'), text, final };
   });
 
@@ -519,7 +537,7 @@
     ready = true;
     idle.nextArc = clock + 1800;
     idle.nextSheen = clock + T.sheenEvery;
-    announce.textContent = 'Hero One is ready. Press Enter to continue.';
+    announce.textContent = 'Hero One is ready. Press the H to enter.';
     if (AUTO_EXIT) exitTimer = setTimeout(() => exit(), (instant ? 900 : 1700) / SPEED);
     else requestAnimationFrame(() => root.querySelector('[data-enter]')?.focus({ preventScroll: true }));
   });
@@ -540,20 +558,25 @@
     const t = clock;
     mrect = mark.getBoundingClientRect();
     const u = unit();
+    if (hBtn) {
+      const [x0, y0] = toScreen(0, 0), [x1, y1] = toScreen(528, 960);
+      hBtn.style.left = `${x0.toFixed(1)}px`; hBtn.style.top = `${y0.toFixed(1)}px`;
+      hBtn.style.width = `${(x1 - x0).toFixed(1)}px`; hBtn.style.height = `${(y1 - y0).toFixed(1)}px`;
+    }
 
     // HUD clock
     const ms = Math.floor(t), mm = Math.floor(ms / 60000), ss = Math.floor((ms % 60000) / 1000), mss = ms % 1000;
-    tcEl.textContent = `T+${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}.${String(mss).padStart(3, '0')}`;
-    frameEl.textContent = String(Math.floor(t / (1000 / 60))).padStart(4, '0');
+    if (tcEl) tcEl.textContent = `T+${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}.${String(mss).padStart(3, '0')}`;
+    if (frameEl) frameEl.textContent = String(Math.floor(t / (1000 / 60))).padStart(4, '0');
 
     // Progress & charge meters
     const pct = Math.round(easeInOut(prog(t, 0, T.ready)) * 100);
-    pctEl.textContent = `${pct}%`;
-    pctBar.style.setProperty('--v', pct / 100);
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    pctBar?.style.setProperty('--v', pct / 100);
     const charge = easeIn(prog(t, T.charge0, T.charge1));
     const gv = t >= T.strike ? 1.21 : charge * 1.21 + (charge > 0 && charge < 1 ? rand(-0.015, 0.015) : 0);
-    chargeEl.textContent = `${Math.max(0, gv).toFixed(2)} GV`;
-    chargeBar.style.setProperty('--v', t >= T.strike ? 1 : charge);
+    if (chargeEl) chargeEl.textContent = `${Math.max(0, gv).toFixed(2)} GV`;
+    chargeBar?.style.setProperty('--v', t >= T.strike ? 1 : charge);
 
     // Trace
     const tp = easeInOut(prog(t, T.trace0, T.trace1));
@@ -813,7 +836,7 @@
     fired = new Set(); ready = false; exiting = null; strike = null;
     sparks = []; arcs = []; rings = [];
     root.classList.remove(...[...root.classList].filter((c) => c.startsWith('is-')));
-    root.style.clipPath = '';
+    root.style.clipPath = ''; glyphH.style.filter = '';
     mark.style.filter = ''; flash.style.opacity = '0';
     glyphH.style.maskImage = ''; glyphH.style.webkitMaskImage = '';
     tracePaths[1].style.stroke = '';
@@ -861,33 +884,102 @@
     dust.forEach((d) => { d.vx = rand(-0.1, 0.1); d.vy = rand(-0.1, 0.1); });
   }
 
+  // Bolt in: the H charges, lightning strikes it, and the site appears through
+  // an H-shaped hole that tears open until it fills the screen.
+  const X = { strike: 440, hold: 640, done: 1500 };
+
   function exit() {
     if (exiting || !running) return;
     if (!ready) skip();
     clearTimeout(exitTimer);
-    exiting = { start: clock, dur: reduceMotion ? 1 : 1050 };
-    html.classList.remove('h1boot-hold');   // the page's own entrance plays as the wipe reveals it
+    root.classList.add('is-exiting');
     announce.textContent = 'Entering Hero One.';
-    Audio.crackle();
+    if (reduceMotion) { finish(); return; }
+    exiting = { start: clock, struck: false, bolt: null };
+    Audio.startDrone(X.strike / 1000 / SPEED);
   }
 
   function drawExit(dt) {
-    const p = easeInOut(prog(clock - exiting.start, 0, exiting.dur));
-    const s = H * 0.492; // the bolt's slant: tan(90° − 63.8°)
-    const a = lerp(0, W + s, p), b = a - s;
-    root.style.clipPath = `polygon(${a}px 0, ${W + s + 10}px 0, ${W + s + 10}px ${H}px, ${b}px ${H}px)`;
-    // burning edge
+    const e = clock - exiting.start;
+    const k1 = dt / 16.67;
+    const shakeTo = (v) => {
+      stage.style.setProperty('--shx', `${(rand(-1, 1) * v).toFixed(2)}px`);
+      stage.style.setProperty('--shy', `${(rand(-1, 1) * v).toFixed(2)}px`);
+    };
+
+    if (e < X.strike) {
+      // Charge: the H goes white-hot, arcs crawl its edges, the screen trembles.
+      const c = easeIn(prog(e, 0, X.strike));
+      glyphH.style.filter = `brightness(${(1 + c * 1.7).toFixed(3)}) drop-shadow(0 0 ${(6 + c * 34).toFixed(1)}px rgba(255,236,170,${(0.4 + c * 0.6).toFixed(2)}))`;
+      if (Math.random() < (0.3 + c * 1.2) * k1) spawnArc(0.5 + c * 0.5);
+      if (Math.random() < 0.6 * k1) {
+        const [x, y] = toScreen(...outline[Math.floor(rand(0, SAMPLES))]);
+        burst(x, y, 1, { speed: [0.5, 2.5], life: [200, 500], gravity: -0.02, width: [0.6, 1.2] });
+      }
+      shakeTo(c * 4);
+      return;
+    }
+
+    const s = e - X.strike;
+    const [cx, cy] = toScreen(...H_CORE.c);
+    if (!exiting.struck) {
+      exiting.struck = true;
+      buildStrike(); exiting.bolt = strike;
+      Audio.stopDrone(true); Audio.strike();
+      html.classList.remove('h1boot-hold');   // the page's own entrance plays as it bolts in
+      glyphH.style.filter = '';
+      const u = unit();
+      for (let i = 0; i < SAMPLES; i += 2) {
+        const [x, y] = toScreen(...outline[i]);
+        burst(x, y, 2, { dir: Math.atan2(y - cy, x - cx), spread: 0.9, speed: [3, 16 * Math.max(0.6, u * 1.4)], life: [500, 1300] });
+      }
+      rings.push({ t: 0, delay: 0, c: '255,250,232', w: 26 }, { t: 0, delay: 90, c: '79,240,224', w: 8 }, { t: 0, delay: 200, c: '201,168,76', w: 4 });
+    }
+
+    // The strike: hit, dark gap, re-strike, decay; with the flash and a hard shake.
+    if (s < 520) {
+      let I = 0, which = exiting.bolt.a;
+      if (s < 70) I = 1;
+      else if (s < 110) I = 0.12;
+      else if (s < 200) { I = 1; which = exiting.bolt.b; }
+      else I = Math.exp(-(s - 200) / 110);
+      const sc = Math.max(0.8, unit() * 2.2);
+      drawBolt(gF, which.main, I, sc);
+      which.forks.forEach((f) => drawBolt(gF, f, I * 0.55, sc * 0.6));
+    }
+    flash.style.opacity = String(clamp(0.85 * Math.exp(-s / 90) + (s > 110 && s < 200 ? 0.55 : 0) * Math.exp(-(s - 110) / 60)));
+    shakeTo(18 * Math.exp(-s / 170));
+
+    // The hole: exactly the H at first (the gold becomes a window onto the
+    // site), then it tears open — slow, then explosive — until it fills the screen.
+    const K = (Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) / Math.max(1, H_CORE.r * unit())) * 1.1;
+    const p = prog(s, X.hold - X.strike, X.done - X.strike);
+    const k = Math.exp(Math.log(K) * Math.pow(p, 2.4));
+    const pts = H_PTS.map(([x, y]) => { const [sx, sy] = toScreen(x, y); return [cx + (sx - cx) * k, cy + (sy - cy) * k]; });
+    const d = 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z';
+    root.style.clipPath = `path(evenodd, "M-10 -10H${W + 10}V${H + 10}H-10Z ${d}")`;
+
+    // Its burning rim, throwing sparks outward as it grows.
+    const heat = 1 - p * 0.35;
     gF.save();
     gF.globalCompositeOperation = 'lighter';
-    gF.shadowColor = 'rgba(236,210,138,1)'; gF.shadowBlur = 30;
-    gF.strokeStyle = 'rgba(255,250,232,0.95)'; gF.lineWidth = 2.5;
-    gF.beginPath(); gF.moveTo(a + 1, 0); gF.lineTo(b + 1, H); gF.stroke();
+    gF.lineJoin = 'round';
+    gF.shadowColor = 'rgba(236,210,138,1)'; gF.shadowBlur = 26 + k * 0.6;
+    gF.strokeStyle = `rgba(236,210,138,${(0.8 * heat).toFixed(3)})`; gF.lineWidth = 7;
+    gF.stroke(new Path2D(d));
+    gF.shadowBlur = 8;
+    gF.strokeStyle = `rgba(255,250,232,${heat.toFixed(3)})`; gF.lineWidth = 2.2;
+    gF.stroke(new Path2D(d));
     gF.restore();
-    if (Math.random() < 0.9) {
-      const y = rand(0, H), x = lerp(a, b, y / H);
-      burst(x, y, 3, { dir: 0, spread: 1.4, speed: [2, 8], life: [300, 700], gravity: 0.05 });
+    const n = Math.round((2 + p * 10) * k1);
+    for (let i = 0; i < n; i++) {
+      const j = Math.floor(rand(0, pts.length)), a = pts[j], b = pts[(j + 1) % pts.length], f = rand();
+      const x = lerp(a[0], b[0], f), y = lerp(a[1], b[1], f);
+      if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+      burst(x, y, 1, { dir: Math.atan2(y - cy, x - cx), spread: 0.8, speed: [3, 10 + p * 14], life: [300, 800], gravity: 0.05 });
     }
-    if (clock - exiting.start >= exiting.dur) finish();
+
+    if (s >= X.done - X.strike) finish();
   }
 
   function finish() {
@@ -897,7 +989,7 @@
     Audio.stopDrone(true);
     const hadFocus = root.contains(document.activeElement);
     root.hidden = true;
-    root.style.clipPath = '';
+    root.style.clipPath = ''; glyphH.style.filter = ''; flash.style.opacity = '0';
     html.classList.remove('h1boot-lock', 'h1boot-hold', 'h1boot-on');
     try { sessionStorage.setItem('h1boot:done', '1'); } catch (_) {}
     if (focusTarget) focusTarget.focus({ preventScroll: true });
@@ -917,8 +1009,9 @@
 
   const onKey = (e) => {
     if (root.hidden) return;
-    if (e.key === 'Escape' || (e.key === ' ' && !ready)) { e.preventDefault(); skipOrLeave(); }
-    else if (e.key === 'Enter' && ready && document.activeElement?.tagName !== 'BUTTON') { exit(); }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape' || (e.key === ' ' && !ready)) { e.preventDefault(); ready ? exit() : skipOrLeave(); }
+    else if (ready && ((e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') || e.key === 'h' || e.key === 'H')) { e.preventDefault(); exit(); }
   };
   const onMove = (e) => {
     if (!ready) return;

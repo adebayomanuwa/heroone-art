@@ -35,7 +35,7 @@
   <link rel="preload" href="/assets/img/brand/heroone-wordmark.webp" as="image">
   <link rel="preload" href="/assets/img/gallery/march-2024.webp" as="image">
   <link rel="stylesheet" href="/assets/css/site.css?v=0adec2f060">
-  <link rel="stylesheet" href="/assets/css/boot.css?v=0c107b386f">
+  <link rel="stylesheet" href="/assets/css/boot.css?v=3c70d3b83b">
   <script>
     /* Hero One boot gate. Runs before first paint, on real page loads only (the page
        swapper never re-runs head scripts). Plays the boot once per session, never for
@@ -85,7 +85,7 @@
 </head>
 <body>
   <!-- ═══════════ HERO ONE BOOT SEQUENCE (first visit per session; see the gate in <head>) ═══════════ -->
-  <div class="h1boot" id="h1boot" data-gated data-auto-exit="true" data-once="false" data-h-src="/assets/img/brand/lettering/H-lightning.png" style="display:none">
+  <div class="h1boot" id="h1boot" data-gated data-auto-exit="false" data-once="false" data-h-src="/assets/img/brand/lettering/H-lightning.png" style="display:none">
     <!-- The H thunderbolt, used wherever the boot would show an arrow. -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <symbol id="h1-bolt" viewBox="0 0 528 960"><path d="M326 2 L327 23 L325 63 L323 282 L314 303 L309 308 L269 313 L193 318 L180 321 L176 325 L165 346 L167 349 L184 350 L203 354 L215 360 L220 367 L219 384 L200 428 L374 429 L381 421 L420 342 L448 296 L524 296 L525 299 L504 338 L484 382 L441 469 L435 478 L433 485 L402 545 L373 607 L331 688 L314 726 L200 956 L203 677 L207 671 L321 672 L326 671 L329 668 L340 645 L338 643 L322 642 L302 636 L292 628 L289 620 L289 611 L294 594 L312 556 L139 555 L133 562 L115 597 L95 620 L85 627 L64 636 L15 644 L4 661 L2 662 L2 659 Z"/></symbol>
@@ -152,13 +152,11 @@
           <div class="glyph glyph--l glyph--e2" data-letter></div>
         </div>
 
+        <button class="h1boot__hbtn" type="button" data-enter aria-label="Enter Hero One" title="Enter Hero One"></button>
+
         <div class="h1boot__caption">
           <span class="cap-rule"></span>
           <p class="cap-eyebrow" aria-hidden="true" data-scramble="Beats &amp; Blues Reality Music"></p>
-          <div class="h1boot__cta">
-            <button class="cta cta--enter" type="button" data-enter aria-label="Enter Hero One" title="Enter Hero One"><svg class="h1-bolt" viewBox="0 0 528 960" aria-hidden="true" focusable="false"><use href="#h1-bolt"/></svg></button>
-            <button class="cta cta--ghost" type="button" data-replay>Replay</button>
-          </div>
         </div>
       </div>
     </div>
@@ -184,21 +182,6 @@
       </div>
     </header>
 
-    <aside class="h1boot__console" aria-hidden="true">
-      <div class="con-head">
-        <span class="con-head__l"><span class="con-dot"></span>Hero One · Secure channel</span>
-        <span>333BI.TECH</span>
-      </div>
-      <ol class="con-log" data-log></ol>
-      <div class="con-meter">
-        <div class="con-meter__row"><span>Bolt capacitor</span><b data-charge>0.00 GV</b></div>
-        <div class="con-bar con-bar--charge"><i data-charge-bar></i></div>
-      </div>
-      <div class="con-meter">
-        <div class="con-meter__row"><span>System initialization</span><b data-pct>0%</b></div>
-        <div class="con-bar"><i data-pct-bar></i></div>
-      </div>
-    </aside>
 
     <footer class="h1boot__hud h1boot__hud--bottom">
       <div class="hud-coords" aria-hidden="true">
@@ -508,7 +491,7 @@
 
 
 
-  <script src="/assets/js/boot.js?v=134cf52343" defer></script>
+  <script src="/assets/js/boot.js?v=88561f903f" defer></script>
   <script src="/assets/js/signal-field.js?v=bcf7c0bbe3" defer></script>
   <script src="/assets/js/site.js?v=d8fe58fde4" defer></script>
   <script src="/assets/js/music-config.js?v=23d7e09d51" data-hx-persist></script>

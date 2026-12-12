@@ -189,14 +189,14 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
 
 .h1boot .h1boot__shift {
   position: relative;
-  transform: translateX(-13vw);
+  transform: none;
   transition: transform 1400ms var(--ease);
 }
 .h1boot.is-ready .h1boot__shift { transform: translateY(-5vh); }
 
 .h1boot .h1boot__mark {
   position: relative;
-  width: min(56vw, 820px, calc(50vh * 1.6333));
+  width: min(66vw, 1000px, calc(56vh * 1.6333));
   aspect-ratio: 1568 / 960;
   container-type: inline-size;
   transform-style: preserve-3d;
@@ -352,67 +352,36 @@ html.h1boot-on .h1boot[data-gated]:not([hidden]) { display: block !important; }
 .h1boot .hud-btn:hover .h1-bolt { filter: drop-shadow(0 0 6px rgb(var(--gold-rgb) / .9)); }
 @keyframes h1-bolt-strike { 0% { opacity: 1; } 12% { opacity: .2; } 22% { opacity: 1; } 34% { opacity: .45; } 44% { opacity: 1; } }
 
-/* ───────────────────────── Console (333BI secure channel) ───────────────────────── */
-
-.h1boot .h1boot__console {
-  position: absolute; z-index: 8;
-  right: clamp(16px, 4vw, 64px); top: 50%;
-  width: min(410px, 33vw);
-  transform: translate(16px, -50%);
-  padding: 20px 22px 18px;
-  border: 1px solid var(--line-strong); border-radius: var(--radius);
-  background: linear-gradient(180deg, rgb(15 18 28 / .82), rgb(10 12 20 / .78));
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 30px 80px -40px rgb(0 0 0 / .9), inset 0 1px 0 rgb(255 255 255 / .04);
-  font: 500 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim);
-  opacity: 0;
-  transition: opacity 700ms var(--ease), transform 900ms var(--ease);
+/* The H is the way in. An invisible button sits over the bolt; at Ready the bolt
+   breathes gold to invite a tap, and brightens with arcs on hover. */
+.h1boot .h1boot__hbtn {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 7;
+  margin: 0; padding: 0; border: 0; border-radius: 18px; background: none;
+  cursor: pointer; pointer-events: none; -webkit-tap-highlight-color: transparent;
 }
-.h1boot.is-console .h1boot__console { opacity: 1; transform: translate(0, -50%); }
-.h1boot.is-ready .h1boot__console { opacity: 0; transform: translate(24px, -50%); pointer-events: none; transition-duration: 900ms; transition-delay: 500ms; }
-
-.h1boot .con-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.h1boot .con-head__l { display: flex; align-items: center; gap: 10px; color: var(--text-muted); }
-.h1boot .con-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); animation: h1-blink 1.2s steps(2, jump-none) infinite; }
-.h1boot .con-log { list-style: none; margin: 0; padding: 14px 0 6px; display: grid; gap: 11px; min-height: calc(7 * 11px + 6 * 11px + 20px); }
-.h1boot .con-log li {
-  display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: baseline;
-  opacity: 0; transform: translateX(-6px); transition: opacity 260ms ease, transform 360ms var(--ease);
-  line-height: 1.25;
+.h1boot.is-ready .h1boot__hbtn { pointer-events: auto; }
+.h1boot.is-exiting .h1boot__hbtn { pointer-events: none; }
+.h1boot .h1boot__hbtn:focus { outline: none; } /* focus shows as the H's own glow, below */
+.h1boot.is-ready:not(.is-exiting) .glyph--H { animation: h1-invite 2.6s ease-in-out infinite; }
+@keyframes h1-invite {
+  0%, 100% { filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 0 rgb(var(--gold-rgb) / 0)); }
+  50%      { filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55)) drop-shadow(0 0 22px rgb(var(--gold-rgb) / .75)); }
 }
-.h1boot .con-log li.is-on { opacity: 1; transform: none; }
-.h1boot .con-log li .m { color: var(--text-dim); }
-.h1boot .con-log li .t { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h1boot .con-log li .s { color: var(--text-dim); min-width: 4ch; text-align: right; }
-.h1boot .con-log li .s.is-wait::after { content: "···"; animation: h1-blink 600ms steps(2, jump-none) infinite; }
-.h1boot .con-log li .s.is-ok { color: var(--teal); }
-.h1boot .con-log li.is-final .t { color: var(--gold-bright); }
-.h1boot .con-log li .s.is-ready { color: var(--gold-bright); text-shadow: 0 0 12px rgb(var(--gold-rgb) / .8); }
+.h1boot.is-ready:not(.is-exiting):has(> .h1boot__hbtn:hover, > .h1boot__hbtn:focus-visible) .glyph--H {
+  animation: none;
+  filter: brightness(1.18) drop-shadow(0 0 26px rgb(var(--gold-rgb) / .95)) drop-shadow(0 0 6px rgb(255 250 232 / .8));
+  transition: filter 200ms ease;
+}
 
-.h1boot .con-meter { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); margin-top: 8px; }
-.h1boot .con-meter + .con-meter { border-top: 0; margin-top: 0; padding-top: 10px; }
-.h1boot .con-meter__row { display: flex; justify-content: space-between; }
-.h1boot .con-meter__row b { font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.h1boot .con-bar { position: relative; height: 2px; background: var(--line); overflow: hidden; border-radius: 2px; }
-.h1boot .con-bar i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--v, 0)); background: linear-gradient(90deg, var(--teal), var(--gold-bright)); box-shadow: 0 0 10px rgb(79 240 224 / .6); }
-.h1boot .con-bar--charge i { background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), #fff); box-shadow: 0 0 12px rgb(var(--gold-rgb) / .8); }
 
 .h1boot .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ───────────────────────── Responsive ───────────────────────── */
 
 @media (max-width: 1080px), .h1boot (max-aspect-ratio: 4/3) {
-  .h1boot .h1boot__shift { transform: translateY(-14vh); }
+  .h1boot .h1boot__shift { transform: translateY(-2vh); }
   .h1boot.is-ready .h1boot__shift { transform: translateY(-6vh); }
-  .h1boot .h1boot__mark { width: min(84vw, 760px, calc(42vh * 1.6333)); }
-  .h1boot .h1boot__console {
-    top: auto; bottom: 76px; left: 16px; right: 16px; width: auto; margin: 0 auto; max-width: 520px;
-    transform: translateY(12px); padding: 14px 16px 12px;
-  }
-  .h1boot.is-console .h1boot__console { transform: none; }
-  .h1boot.is-ready .h1boot__console { transform: translateY(16px); }
-  .h1boot .con-log { min-height: 0; max-height: calc(4 * 22px); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; padding: 10px 0 4px; }
-  .h1boot .con-log li:not(.is-on) { display: none; }
+  .h1boot .h1boot__mark { width: min(88vw, 760px, calc(46vh * 1.6333)); }
   .h1boot .hud-meta span:not(:first-child), .h1boot .hud-coords span.wide { display: none; }
 }
 @media (max-width: 560px) {
