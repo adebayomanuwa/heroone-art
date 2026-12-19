@@ -16,14 +16,14 @@ press Play  ──── GET /api/stream ─────▶ checks origin + bots
 listening ─────── POST /api/collect ──▶ adds city/country (Vercel edge),
   play · 30 s stream · 25/50/75 %       device, salted daily IP hash ─────▶ heroone_log_events()
   finish · pause · seek · stop
-/studio/ ── magic-link sign-in ───────────────────────────────────────────▶ heroone_studio_stats() (admins only)
+/studio/ ── password or email-link sign-in ───────────────────────────────▶ heroone_studio_stats() (admins only)
 ```
 
 - **The songs are never public.** They sit in a private Supabase bucket. Each play gets its own signed link that expires (1 hour by default), so there's no permanent URL to share or scrape.
 - **Listening stats stay first-party.** Plays, streams, and visits also go into your own Postgres table, and you can export them any time. Page views are sent to Google Analytics 4 (`G-4YQZRT2G2B`) as well.
 - **Location** comes from Vercel's edge headers (country, region, city). No IP lookups, and raw IPs are never stored. A salted hash that changes daily counts unique listeners.
 - **What counts as a stream:** 30 seconds listened (the industry standard). "Finished" means the listener reached 90% and heard at least half of the song.
-- **Your own plays don't count.** Opening `/studio/` once excludes that browser. You can switch it back on the studio page.
+- **Your own plays don't count.** Signing in to `/studio/` once excludes that browser. You can switch it back on the studio page.
 - **Honest limit:** anything a browser can play, a determined person can record. The signed links, the missing download button, and the origin and bot checks stop casual copying and make every play attributable. They can't make audio impossible to capture.
 
 ## Shared Supabase project (ManuwaPay / metameta3.com)
@@ -74,11 +74,15 @@ Untagged visits fall back to the referring site (for example `open.spotify.com` 
 
 ## The studio (`/studio/`)
 
+- Opens on a private-and-confidential notice: Studio and everything in it belongs to Hero One, for Hero One's own use and research. The same notice sits at the foot of the dashboard.
+- Sign in with email and password, or ask for an email sign-in link. Only emails in `heroone.studio_admins` see any data.
 - Range: 7 days, 30 days, 90 days or 1 year, and a per-song filter.
-- Tiles: plays, streams (30s+), unique listeners, % finished, hours listened, site visitors.
+- Tiles: plays, streams (30s+), unique listeners, % finished, hours listened, site visitors. Each shows its change against the period before (needs `20261218000000_heroone_studio_previous.sql`; without it the tiles show no change).
 - Charts: plays and streams per day, and site visits per day. Each has a table view.
 - Lists: songs, sources, cities and countries, devices, visit sources, top pages, and the last 30 listens.
-- Without keys it shows a sample-data preview, so you can see the layout before setup.
+- Booking requests, with a reply link. Inner Circle members, with Copy emails and Download CSV (needs `20261203000000_heroone_inner_circle.sql`).
+- Studio never shows sample numbers on heroone.art. On this computer, `http://localhost:5174/studio/?sample=1` shows the layout with sample numbers.
+- Studio doesn't load Google Analytics, so your own visits to it don't count as site traffic.
 
 ## Booking requests (3nity Auracle chat)
 

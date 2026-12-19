@@ -1,13 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YQZRT2G2B"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-4YQZRT2G2B');
-  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
@@ -22,7 +15,7 @@
       --bg: #0d0f14; --panel: #14171e; --panel-2: #191d25; --line: rgb(255 255 255 / .08); --line-2: rgb(255 255 255 / .14);
       --ink: #f2efe8; --ink-2: rgb(242 239 232 / .72); --ink-3: rgb(242 239 232 / .5);
       --s1: #b08a28; --s2: #3a8ad0; --seq: #b08a28; --gold: #d8b45a;
-      --good: #4fae6a; --warn: #d08a2c;
+      --good: #4fae6a; --warn: #d08a2c; --down: #d0705f;
       --r: 16px;
     }
     * { box-sizing: border-box; }
@@ -58,6 +51,9 @@
     .kpi dt { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
     .kpi dd { margin: 8px 0 0; font-size: clamp(24px, 2.6vw, 32px); font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
     .kpi small { display: block; margin-top: 2px; color: var(--ink-3); font-size: 12px; }
+    .kpi .delta { margin-top: 8px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .kpi .delta.up { color: var(--good); }
+    .kpi .delta.down { color: var(--down); }
 
     .grid2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
@@ -102,13 +98,18 @@
     .utm input, .utm select { width: 100%; border-radius: 10px; }
     .utm output { grid-column: 1 / -1; display: block; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); border: 1px dashed var(--line-2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; color: var(--ink-2); }
 
-    .signin { max-width: 440px; margin: 10vh auto 0; text-align: center; }
-    .signin h1 { font-family: "Bodoni Moda", Georgia, serif; font-style: italic; font-weight: 500; font-size: 44px; margin: 0 0 6px; color: var(--gold); }
-    .signin p { color: var(--ink-2); margin: 0 0 20px; }
-    .signin form { display: flex; gap: 8px; }
-    .signin input { flex: 1; min-width: 0; padding: 12px 16px; }
-    .signin .btn { padding: 12px 18px; }
-    .signin .msg { margin-top: 14px; font-size: 13.5px; color: var(--ink-2); min-height: 1.5em; }
+    .signin { max-width: 460px; margin: 9vh auto 60px; text-align: center; }
+    .signin h1 { font-family: "Bodoni Moda", Georgia, serif; font-style: italic; font-weight: 500; font-size: 48px; margin: 0 0 10px; color: var(--gold); }
+    .signin .lede { color: var(--ink-2); margin: 0 0 24px; }
+    .signin form { display: grid; gap: 10px; }
+    .signin input { width: 100%; min-width: 0; padding: 12px 16px; border: 1px solid var(--line-2); background: var(--panel); border-radius: 999px; font-size: 14px; }
+    .signin .btn { padding: 12px 18px; font-size: 14px; }
+    .signin .alt { margin-top: 12px; border: 0; background: none; color: var(--ink-3); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .signin .alt:hover { color: var(--gold); }
+    .signin .msg { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); min-height: 1.5em; }
+    .rights { margin: 28px auto 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 12px; line-height: 1.6; text-align: center; }
+    .rights strong { color: var(--ink-2); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; display: block; margin-bottom: 6px; }
+    main .rights { max-width: 760px; margin-top: 10px; }
     [hidden] { display: none !important; }
     .loading main > :not(.banner) { opacity: .5; transition: opacity .2s; }
 
@@ -116,7 +117,6 @@
     @media (max-width: 640px) {
       .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .utm { grid-template-columns: 1fr 1fr; } .utm .btn { grid-column: 1 / -1; }
-      .signin form { flex-direction: column; }
       .brand i { display: none; }
     }
   </style>
@@ -142,12 +142,15 @@
 
   <section class="signin wrap" id="signin" hidden>
     <h1>Studio</h1>
-    <p>Private listening stats for heroone.art. Enter your email and we'll send you a sign-in link.</p>
+    <p class="lede">You’re entering Hero One’s studio, the private side of heroone.art. Listening, visits, booking requests and Inner Circle members are reviewed here.</p>
     <form id="signin-form">
-      <input type="email" id="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email">
-      <button class="btn btn--solid" type="submit">Send link</button>
+      <input type="email" id="email" required autocomplete="username" placeholder="Email" aria-label="Email">
+      <input type="password" id="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+      <button class="btn btn--solid" type="submit">Enter Studio</button>
     </form>
+    <button class="alt" type="button" id="use-link">Email me a sign-in link instead</button>
     <div class="msg" id="signin-msg" role="status"></div>
+    <p class="rights"><strong>Private and confidential</strong>Everything in Studio, including its data, reports and design, belongs to Hero One and is kept for Hero One’s own use and research. Access is for people Hero One authorises. Nothing here may be copied, shared or used without written permission. © <span data-year>2026</span> Hero One. All rights reserved. Terms and conditions apply.</p>
   </section>
 
   <main class="wrap" id="dash" hidden>
@@ -204,7 +207,10 @@
           <h2>Inner Circle</h2>
           <p class="sub">Emails joined through the Inner Circle invitation on heroone.art.</p>
         </div>
-        <button class="btn" type="button" id="copy-circle" hidden>Copy emails</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" id="copy-circle" hidden>Copy emails</button>
+          <button class="btn" type="button" id="csv-circle" hidden>Download CSV</button>
+        </div>
       </div>
       <div class="tscroll" id="subscribers"></div>
     </section>
@@ -221,9 +227,10 @@
         <output id="u-out"></output>
       </form>
     </section>
+    <p class="rights"><strong>Private and confidential</strong>Everything in Studio, including its data, reports and design, belongs to Hero One and is kept for Hero One’s own use and research. Access is for people Hero One authorises. Nothing here may be copied, shared or used without written permission. © <span data-year>2026</span> Hero One. All rights reserved. Terms and conditions apply.</p>
   </main>
 
-  <script src="/assets/js/music-config.js?v=23d7e09d51"></script>
+  <script src="/assets/js/music-config.js?v=fbde3b3577"></script>
   <script src="/assets/vendor/supabase-js-2.45.4.umd.js"></script>
   <script>
   (function () {
@@ -241,8 +248,9 @@
 
     TR.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.title; $('#track').appendChild(o); });
 
-    /* -------- your own plays never count: this browser is excluded once you open the studio -------- */
-    if (ls.get('hx_exclude') == null) ls.set('hx_exclude', '1');
+    document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+    /* -------- your own plays never count: this browser is excluded once you're signed in -------- */
     function paintExclude() {
       var on = ls.get('hx_exclude') === '1';
       $('#exclude-banner').classList.toggle('ok', on);
@@ -253,7 +261,11 @@
     paintExclude();
 
     /* ---------------------------------- data ---------------------------------- */
-    var live = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
+    var hasKeys = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
+    // Sample numbers are for designing on this computer only (add ?sample=1); the public site never shows them.
+    var onThisComputer = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    var preview = onThisComputer && (!hasKeys || /(^|&)sample=1(&|$)/.test(location.search.slice(1)));
+    var live = hasKeys && !preview;
     var sb = live ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
 
     function fetchStats() {
@@ -282,11 +294,12 @@
       ]);
       return sb.rpc('heroone_studio_subscribers', { p_limit: 500 }).then(function (r) { if (r.error) throw r.error; return r.data || []; });
     }
-    var circleEmails = [];
+    var circleEmails = [], circleRows = [];
     function renderSubscribers(list) {
+      circleRows = list;
       circleEmails = list.map(function (s) { return s.email; }).filter(Boolean);
-      var copyBtn = $('#copy-circle');
-      if (copyBtn) copyBtn.hidden = !circleEmails.length;
+      $('#copy-circle').hidden = !circleEmails.length;
+      $('#csv-circle').hidden = !list.length;
       $('#subscribers').innerHTML = list.length ? '<table><thead><tr><th>Joined</th><th>Email</th><th>Page</th><th>Source</th><th>From</th></tr></thead><tbody>' + list.map(function (s) {
         return '<tr><td>' + new Date(s.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</td><td><a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a></td><td>' + esc(s.page || '/') + '</td><td>' + esc(prettySource(s.source)) + '</td><td>' + esc(placeName(s)) + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="empty">No members yet.</p>';
@@ -301,11 +314,38 @@
         }).catch(function () {});
       });
     }
+    function csvCell(v) {
+      var s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;          // never let a spreadsheet run a cell as a formula
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    $('#csv-circle').addEventListener('click', function () {
+      if (!circleRows.length) return;
+      var head = ['Joined', 'Email', 'Page', 'Source', 'City', 'Country', 'Status'];
+      var rows = circleRows.map(function (s) { return [s.created_at, s.email, s.page || '/', prettySource(s.source), s.city || '', regionName(s.country) || s.country || '', s.status || '']; });
+      var csv = '\ufeff' + [head].concat(rows).map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'hero-one-inner-circle-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+
+    // The period before the one on screen, for the change shown on each tile. Optional: without the
+    // heroone_studio_previous function in Supabase the tiles simply show no change.
+    function fetchPrevious() {
+      if (!live) return Promise.resolve(sample(state.days, state.track).previous);
+      return sb.rpc('heroone_studio_previous', { p_days: state.days, p_track: state.track || null }).then(function (r) { return r.error ? null : r.data; }, function () { return null; });
+    }
+
     function load() {
       document.body.classList.add('loading');
       fetchBookings().then(renderBookings).catch(function () { $('#bookings').innerHTML = '<p class="empty">Bookings unavailable.</p>'; });
-      fetchSubscribers().then(renderSubscribers).catch(function () { $('#subscribers').innerHTML = '<p class="empty">Inner Circle unavailable until migration is run.</p>'; });
-      fetchStats().then(function (d) { render(d); }).catch(function (e) {
+      fetchSubscribers().then(renderSubscribers).catch(function (e) {
+        var missing = e && (e.code === 'PGRST202' || /could not find the function/i.test(e.message || ''));
+        $('#subscribers').innerHTML = '<p class="empty">' + (missing ? 'Inner Circle isn’t set up in Supabase yet. Run <code>supabase/migrations/20261203000000_heroone_inner_circle.sql</code> in the SQL Editor.' : 'Inner Circle couldn’t load.') + '</p>';
+      });
+      Promise.all([fetchStats(), fetchPrevious()]).then(function (r) { render(r[0], r[1] && r[1].totals); }).catch(function (e) {
         var msg = /not authorised/i.test(e.message || '') ? 'This account isn’t on the studio list. Add its email to heroone.studio_admins in Supabase.' : (e.message || 'Could not load stats.');
         setBanner('warn', '<strong>Couldn’t load stats.</strong> ' + esc(msg));
       }).finally(function () { document.body.classList.remove('loading'); });
@@ -314,19 +354,30 @@
     function setBanner(kind, html) { var b = $('#mode-banner'); b.className = 'banner' + (kind === 'ok' ? ' ok' : ''); b.innerHTML = '<span class="dot"></span><span>' + html + '</span>'; b.hidden = false; }
 
     /* --------------------------------- render --------------------------------- */
-    function render(d) {
-      var t = d.totals || {};
+    function finishRate(t) { return t && t.plays ? Math.round((t.completions / t.plays) * 100) : null; }
+    function delta(cur, prev, pts) {
+      if (prev == null || cur == null) return '';
+      cur = +cur || 0; prev = +prev || 0;
+      var span = state.days === 365 ? 'previous year' : 'previous ' + state.days + ' days', d, txt;
+      if (pts) { d = Math.round(cur - prev); txt = d ? (d > 0 ? '+' : '−') + Math.abs(d) + ' pts' : ''; }
+      else if (!prev) { if (!cur) return ''; d = 1; txt = 'New'; }
+      else { d = Math.round(((cur - prev) / prev) * 100); txt = d ? (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%' : ''; }
+      if (!txt) return '<small class="delta">Same as ' + span + '</small>';
+      return '<small class="delta ' + (d > 0 ? 'up' : 'down') + '">' + txt + ' vs ' + span + '</small>';
+    }
+    function render(d, prev) {
+      var t = d.totals || {}, p = prev || null;
       if (live) setBanner('ok', '<strong>Live.</strong> Updated ' + new Date(d.generated_at || Date.now()).toLocaleString() + '.');
-      var rate = t.plays ? Math.round((t.completions / t.plays) * 100) : 0;
+      var rate = finishRate(t) || 0;
       var k = [
-        ['Plays', num(t.plays), 'Presses of play'],
-        ['Streams', num(t.streams_30s), '30 seconds or more'],
-        ['Listeners', num(t.listeners), 'Different people'],
-        ['Finished', rate + '%', num(t.completions) + ' listened to the end'],
-        ['Hours listened', (t.listening_hours || 0).toLocaleString('en'), 'Total time'],
-        ['Site visitors', num(t.visitors), num(t.pageviews) + ' page views'],
+        ['Plays', num(t.plays), 'Presses of play', p && delta(t.plays, p.plays)],
+        ['Streams', num(t.streams_30s), '30 seconds or more', p && delta(t.streams_30s, p.streams_30s)],
+        ['Listeners', num(t.listeners), 'Different people', p && delta(t.listeners, p.listeners)],
+        ['Finished', rate + '%', num(t.completions) + ' listened to the end', p && delta(t.plays ? rate : null, finishRate(p), true)],
+        ['Hours listened', (t.listening_hours || 0).toLocaleString('en'), 'Total time', p && delta(t.listening_hours, p.listening_hours)],
+        ['Site visitors', num(t.visitors), num(t.pageviews) + ' page views', p && delta(t.visitors, p.visitors)],
       ];
-      $('#kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd><small>' + esc(x[2]) + '</small></div>'; }).join('');
+      $('#kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd><small>' + esc(x[2]) + '</small>' + (x[3] || '') + '</div>'; }).join('');
 
       var daily = d.daily || [];
       lineChart($('#chart-plays'), daily, [{ key: 'plays', name: 'Plays', color: 'var(--s1)' }, { key: 'streams', name: 'Streams (30s+)', color: 'var(--s2)' }]);
@@ -449,6 +500,7 @@
         devices: [{ device: 'mobile', plays: Math.round(plays * .74) }, { device: 'desktop', plays: Math.round(plays * .21) }, { device: 'tablet', plays: Math.round(plays * .05) }],
         pages: [{ page: '/music/', views: Math.round(views * .46) }, { page: '/', views: Math.round(views * .38) }, { page: '/philosophy/law/', views: Math.round(views * .1) }, { page: '/philosophy/', views: Math.round(views * .06) }],
         recent: recent,
+        previous: { totals: { pageviews: Math.round(views * .86), visitors: Math.round(views * .58 * .9), plays: Math.round(plays * .81), streams_30s: Math.round(streams * .84), completions: Math.round(plays * .81 * .35), listeners: Math.round(plays * .62 * .88), listening_hours: Math.round(streams * 2.4 / 6 * .79) / 10 } },
       };
     }
 
@@ -478,20 +530,41 @@
     });
     utm();
 
-    function showDash() { $('#signin').hidden = true; $('#dash').hidden = false; $('#filters').hidden = false; load(); }
+    function showDash() {
+      if (ls.get('hx_exclude') == null) { ls.set('hx_exclude', '1'); paintExclude(); }
+      $('#signin').hidden = true; $('#dash').hidden = false; $('#filters').hidden = false; load();
+    }
     function showSignin() { $('#signin').hidden = false; $('#dash').hidden = true; $('#filters').hidden = true; }
 
-    if (!live) {
+    if (preview) {
       showDash();
-      setBanner('warn', '<strong>Preview with sample numbers.</strong> Add your Supabase URL and anon key to <code>assets/js/music-config.js</code> to see real listeners.');
+      setBanner('warn', '<strong>Preview with sample numbers.</strong> Shown on this computer only.' + (hasKeys ? ' Remove <code>?sample=1</code> to sign in and see real listeners.' : ' Add your Supabase URL and anon key to <code>assets/js/music-config.js</code> to see real listeners.'));
+      return;
+    }
+    if (!live) {
+      // Not connected yet: show the notice, take no sign-ins, show no numbers.
+      showSignin();
+      $('#signin-form').hidden = true; $('#use-link').hidden = true;
+      $('#signin-msg').textContent = 'Studio isn’t open yet.';
       return;
     }
     $('#signout').hidden = false;
     $('#signout').addEventListener('click', function () { sb.auth.signOut().then(showSignin); });
     $('#signin-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      var m = $('#signin-msg'); m.textContent = 'Sending…';
-      sb.auth.signInWithOtp({ email: $('#email').value.trim(), options: { emailRedirectTo: location.origin + '/studio/', shouldCreateUser: false } }).then(function (r) {
+      var m = $('#signin-msg'), email = $('#email').value.trim(), pw = $('#password').value;
+      if (!pw) { m.textContent = 'Enter your password, or use the email link below.'; $('#password').focus(); return; }
+      m.textContent = 'Signing in…';
+      sb.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+        $('#password').value = '';
+        m.textContent = r.error ? (/invalid/i.test(r.error.message) ? 'That email and password don’t match.' : r.error.message) : '';
+      });
+    });
+    $('#use-link').addEventListener('click', function () {
+      var m = $('#signin-msg'), email = $('#email').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { m.textContent = 'Enter your email first.'; $('#email').focus(); return; }
+      m.textContent = 'Sending…';
+      sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.origin + '/studio/', shouldCreateUser: false } }).then(function (r) {
         m.textContent = r.error ? r.error.message : 'Check your inbox for the sign-in link.';
       });
     });
