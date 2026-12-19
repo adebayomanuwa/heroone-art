@@ -513,7 +513,8 @@
     });
     $('#track').addEventListener('change', function (e) { state.track = e.target.value; load(); });
     $('#refresh').addEventListener('click', load);
-    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(load, 250); });
+    // Redraw the charts at the new width, but only once the dashboard is showing (never before sign-in).
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!$('#dash').hidden) load(); }, 250); });
 
     function utm() {
       var p = new URLSearchParams(), v = function (id) { return $('#' + id).value.trim().toLowerCase().replace(/\s+/g, '-'); };
